@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MainLand — Land Feasibility Screen</title>
+<style>
+  :root{
+    --ink:#14181d; --ink2:#3d4650; --mute:#6b7683; --line:#e2e6ea;
+    --bg:#f5f6f7; --card:#ffffff; --gold:#F2B632; --gold-dk:#c9921d;
+    --go:#1f7a4d; --warn:#b3641a; --bad:#b02a2a; --blue:#2b6cb0;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  header{background:var(--ink);color:#fff;padding:18px 22px 16px;border-bottom:3px solid var(--gold)}
+  header .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;letter-spacing:.2px;font-weight:700}
+  header h1 span{color:var(--gold)}
+  header p{margin:4px 0 0;color:#aeb8c2;font-size:13px}
+  header .tag{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+              border:1px solid #3a4552;color:#c8d1da;padding:3px 8px;border-radius:999px}
+  .wrap{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;padding:18px;max-width:1480px;margin:0 auto}
+  @media (max-width:980px){ .wrap{grid-template-columns:1fr;padding:12px;gap:12px} }
+  .col-in{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+  .card h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);
+           margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .card .body{padding:12px 14px 14px}
+  details.card>summary{cursor:pointer;list-style:none;padding:12px 14px;font-size:12px;letter-spacing:.09em;
+          text-transform:uppercase;color:var(--mute);font-weight:700;display:flex;justify-content:space-between}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>summary:after{content:"+";color:var(--mute);font-size:14px}
+  details[open].card>summary:after{content:"–"}
+  details.card .body{border-top:1px solid var(--line)}
+  .field{display:grid;grid-template-columns:1fr 108px;gap:8px;align-items:center;margin-bottom:8px}
+  .field label{font-size:13px;color:var(--ink2)}
+  .field .hint{display:block;font-size:11px;color:var(--mute);margin-top:1px}
+  input[type=number],input[type=text],select{
+    width:100%;padding:7px 8px;border:1px solid #ccd3da;border-radius:6px;font-size:13px;
+    font-family:inherit;background:#fff;color:var(--ink);text-align:right}
+  input[type=number]:focus,input[type=text]:focus,select:focus{outline:2px solid #ffe2a3;border-color:var(--gold-dk)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;border:1px solid #ccd3da;border-radius:6px;overflow:hidden;grid-column:1/-1}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 4px;font-size:12px;font-family:inherit;cursor:pointer;color:var(--ink2)}
+  .seg button.on{background:var(--ink);color:#fff;font-weight:600}
+  /* right column */
+  .col-out{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .verdict{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;overflow:hidden}
+  @media (max-width:760px){ .verdict{grid-template-columns:1fr} }
+  .verdict .left{padding:16px 18px;background:var(--ink);color:#fff}
+  .verdict .left .kick{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9aa6b2}
+  .verdict .left .big{font-size:26px;font-weight:750;margin:6px 0 2px;letter-spacing:-.02em}
+  .verdict .left .sub{color:#c3ccd5;font-size:13px}
+  .badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-top:10px}
+  .badge.go{background:#1f7a4d;color:#fff}.badge.mid{background:var(--gold);color:#231a00}.badge.no{background:#b02a2a;color:#fff}
+  .verdict .right{padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:#fff}
+  .kpi .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .kpi .v{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .kpi .v small{font-size:11px;font-weight:500;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:right;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:700;
+     padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:9px 10px;border-bottom:1px solid #f0f2f4;text-align:right;white-space:nowrap}
+  tr.best td{background:#fffaf0}
+  tr.best td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  td.pos{color:var(--go);font-weight:600} td.neg{color:var(--bad);font-weight:600}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .checks{list-style:none;margin:0;padding:0}
+  .checks li{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #f0f2f4;font-size:13px;color:var(--ink2)}
+  .checks li:last-child{border-bottom:0}
+  .checks .ic{flex:0 0 18px;height:18px;border-radius:50%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .ok .ic{background:#e6f4ec;color:var(--go)} .warn .ic{background:#fdf1e3;color:var(--warn)}
+  .badc .ic{background:#fbe9e9;color:var(--bad)}
+  .moneybar{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:4px 0 8px}
+  .moneybar div{font-size:0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .plan{background:#eef1f3;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .plan svg{display:block;width:100%;height:auto}
+  .foot{font-size:11px;color:var(--mute);line-height:1.5}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 10px 10px}
+  button.act{font-family:inherit;font-size:12px;font-weight:600;padding:8px 12px;border-radius:6px;border:1px solid #ccd3da;background:#fff;color:var(--ink2);cursor:pointer}
+  button.act.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.act:hover{border-color:var(--gold-dk)}
+  .note{font-size:11px;color:var(--mute);margin:6px 0 0}
+  .gates{font-size:13px;color:var(--ink2);margin:0;padding-left:18px}
+  .gates li{margin-bottom:7px}
+  .mob{display:none}
+  @media (max-width:700px){
+    .scroll table th:nth-child(3), .scroll table td:nth-child(3),
+    .scroll table th:nth-child(6), .scroll table td:nth-child(6),
+    .scroll table th:nth-child(7), .scroll table td:nth-child(7),
+    .scroll table th:nth-child(8), .scroll table td:nth-child(8),
+    .scroll table th:nth-child(9), .scroll table td:nth-child(9){display:none}
+    .mob{display:block;font-size:11px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.35}
+    th,td{padding:8px 5px;font-size:12px}
+    td:first-child,th:first-child{white-space:normal;min-width:96px}
+    #sensTable th:nth-child(4), #sensTable td:nth-child(4),
+    #sensTable th:nth-child(6), #sensTable td:nth-child(6){display:none}
+    #sensTable th,#sensTable td{padding:7px 4px;font-size:11px}
+  }
+  .lotOnly{display:none}
+  body.mode-lot .subOnly{display:none}
+  body.mode-lot .lotOnly{display:block}
+  body.mode-lot .lotPlan{display:none}
+  @media print{
+    body{background:#fff;font-size:11px}
+    header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .col-in{display:none}
+    .wrap{grid-template-columns:1fr;padding:0;max-width:none}
+    .rowbtns{display:none}
+    .card,.verdict{break-inside:avoid;box-shadow:none}
+    .verdict .left{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Main<span>Land</span></h1>
+    <p>Land feasibility screen — what the land takes away, what the code allows, what it costs, what it returns.</p>
+    <span class="tag">Screening only</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ============ INPUTS ============ -->
+  <div class="col-in">
+    <div class="card">
+      <h2>Scenario <span id="scenName" style="color:var(--gold-dk)">Base</span></h2>
+      <div class="body">
+        <div class="seg" id="modeSeg" style="margin-bottom:10px">
+          <button data-mode="sub" class="on">Subdivision</button>
+          <button data-mode="lot">Single lot / one home</button>
+        </div>
+        <div class="seg" id="scenSeg">
+          <button data-scen="down">Downside</button>
+          <button data-scen="base" class="on">Base</button>
+          <button data-scen="up">Upside</button>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Target margin <span class="hint">used for the GO / NO-GO line</span></label><input type="number" id="targetMargin" value="25" step="1"></div>
+      </div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Site</h2>
+      <div class="body">
+        <div class="field"><label>Gross acres</label><input type="number" id="acres" value="12.5" step="0.01"></div>
+        <div class="field"><label>Buffer / wetland acres <span class="hint">stream, flood, protected</span></label><input type="number" id="bufferAc" value="0.8" step="0.01"></div>
+        <div class="field"><label>Steep acres <span class="hint">over ~15% slope, unbuildable</span></label><input type="number" id="steepAc" value="0" step="0.01"></div>
+        <div class="field"><label>Relief across site (ft) <span class="hint">high point to low point</span></label><input type="number" id="reliefFt" value="38" step="1"></div>
+        <div class="field"><label>Right-of-way + pond loss (%)</label><input type="number" id="rowPct" value="22" step="1"></div>
+      </div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>What the code allows</h2>
+      <div class="body">
+        <div class="field"><label>Min lot size (sf)</label><input type="number" id="minLotSf" value="7200" step="100"></div>
+        <div class="field"><label>Min lot width (ft)</label><input type="number" id="minLotW" value="60" step="1"></div>
+        <div class="field"><label>Min lot depth (ft)</label><input type="number" id="minLotD" value="110" step="1"></div>
+        <div class="field"><label>Frontage per lot (ft)</label><input type="number" id="frontage" value="65" step="1"></div>
+        <p class="note" id="codeNote"></p>
+      </div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Horizontal takeoff</h2>
+      <div class="body">
+        <div class="field"><label>Street $/LF <span class="hint">curb, gutter, paving</span></label><input type="number" id="streetPerLF" value="195" step="5"></div>
+        <div class="field"><label>Street LF per lot</label><input type="number" id="streetPerLot" value="78" step="1"></div>
+        <div class="field"><label>Entry drive, no lots (LF)</label><input type="number" id="entryLF" value="0" step="10"></div>
+        <div class="field"><label>Cul-de-sac bulbs (each)</label><input type="number" id="culdesacs" value="2" step="1"></div>
+        <div class="field"><label>Avg sewer depth (ft)</label><input type="number" id="sewerDepth" value="12" step="0.5"></div>
+        <div class="field"><label>Off-site sewer (LF)</label><input type="number" id="offsiteSewerLF" value="0" step="10"></div>
+        <div class="field"><label>Off-site water (LF)</label><input type="number" id="offsiteWaterLF" value="0" step="10"></div>
+        <div class="field"><label>Earthwork $/CY</label><input type="number" id="cyCost" value="14" step="1"></div>
+        <div class="field"><label>Retaining wall face (sf)</label><input type="number" id="wallSf" value="0" step="100"></div>
+        <div class="field"><label>Permit + impact fees $/lot</label><input type="number" id="feePerLot" value="5400" step="100"></div>
+        <div class="field"><label>Contingency (%)</label><input type="number" id="contPct" value="10" step="1"></div>
+        <div class="field"><label>Soft costs (% of hard)</label><input type="number" id="softPct" value="7" step="1"></div>
+      </div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Deal</h2>
+      <div class="body">
+        <div class="field"><label>Land price</label><input type="number" id="landPrice" value="750000" step="5000"></div>
+        <div class="field"><label>Closing (% of land)</label><input type="number" id="closePct" value="1.5" step="0.5"></div>
+        <div class="field"><label>Entitled paper lot price</label><input type="number" id="lotPrice" value="45000" step="1000"></div>
+        <div class="field"><label>Paper-lot entitlement $/lot <span class="hint">eng, legal, plat</span></label><input type="number" id="paperSoft" value="6500" step="500"></div>
+        <div class="field"><label>Finished pad price</label><input type="number" id="padPrice" value="125000" step="1000"></div>
+        <div class="field"><label>Home sale price</label><input type="number" id="homePrice" value="425000" step="5000"></div>
+        <div class="field"><label>Home size (sf)</label><input type="number" id="homeSf" value="1850" step="50"></div>
+        <div class="field"><label>Vertical build $/sf</label><input type="number" id="buildPsf" value="145" step="5"></div>
+        <div class="field"><label>Selling cost (% of sales)</label><input type="number" id="sellPct" value="6" step="0.5"></div>
+        <div class="field"><label>Months — paper lots</label><input type="number" id="moPaper" value="14" step="1"></div>
+        <div class="field"><label>Months — finished pads</label><input type="number" id="moPads" value="20" step="1"></div>
+        <div class="field"><label>Months — homes</label><input type="number" id="moHomes" value="33" step="1"></div>
+      </div>
+    </div>
+
+    <div class="card lotOnly">
+      <h2>Single lot / one home</h2>
+      <div class="body">
+        <div class="field"><label>Lot acres</label><input type="number" id="lotAc" value="1.54" step="0.01"></div>
+        <div class="field"><label>Land basis <span class="hint">what you paid, plus closing</span></label><input type="number" id="lotBasis" value="117000" step="1000"></div>
+        <div class="field"><label>Sitework <span class="hint">grading, drive, walls, utilities</span></label><input type="number" id="lotSite" value="145000" step="5000"></div>
+        <div class="field"><label>Soft costs <span class="hint">eng, survey, permits, HOA/DRC</span></label><input type="number" id="lotSoft" value="85000" step="5000"></div>
+        <div class="field"><label>Home size (sf)</label><input type="number" id="lotSf" value="3643" step="50"></div>
+        <div class="field"><label>Build $/sf</label><input type="number" id="lotPsf" value="275" step="5"></div>
+        <div class="field"><label>Sale — conservative</label><input type="number" id="lotLow" value="2100000" step="25000"></div>
+        <div class="field"><label>Sale — contract / ask</label><input type="number" id="lotHigh" value="3000000" step="25000"></div>
+        <div class="field"><label>Months start to close</label><input type="number" id="lotMonths" value="18" step="1"></div>
+        <div class="field"><label>Vacant lot value today</label><input type="number" id="lotValue" value="195000" step="5000"></div>
+        <p class="note">Land basis, build cost and sale prices are the deal's own numbers. Sitework and soft costs are placeholders until a sub and the title company replace them.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Money</h2>
+      <div class="body">
+        <div class="field"><label>Loan to cost (%)</label><input type="number" id="ltc" value="65" step="5"></div>
+        <div class="field"><label>Interest rate (%)</label><input type="number" id="rate" value="7.38" step="0.01"></div>
+        <div class="field"><label>Origination (%)</label><input type="number" id="origPct" value="1.5" step="0.5"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="rowbtns" style="border-top:0">
+        <button class="act primary" onclick="window.print()">Print / PDF</button>
+        <button class="act" onclick="saveJSON()">Save deal</button>
+        <button class="act" onclick="document.getElementById('loadFile').click()">Load deal</button>
+        <button class="act" onclick="copySummary()">Copy summary</button>
+        <input type="file" id="loadFile" accept=".json" style="display:none" onchange="loadJSON(this)">
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OUTPUTS ============ -->
+  <div class="col-out">
+    <div class="card verdict">
+      <div class="left">
+        <div class="kick">Highest &amp; best use</div>
+        <div class="big" id="hbuName">—</div>
+        <div class="sub" id="hbuSub">—</div>
+        <div class="badge mid" id="verdictBadge">—</div>
+      </div>
+      <div class="right">
+        <div class="kpi"><div class="k" id="kL1">Buildable lots</div><div class="v" id="kLots">—</div></div>
+        <div class="kpi"><div class="k" id="kL2">Net lot acres</div><div class="v" id="kNetAc">—</div></div>
+        <div class="kpi"><div class="k" id="kL3">Horizontal $/lot</div><div class="v" id="kHoriz">—</div></div>
+        <div class="kpi"><div class="k" id="kL4">Land $/lot</div><div class="v" id="kLandLot">—</div></div>
+        <div class="kpi"><div class="k">Profit</div><div class="v" id="kProfit">—</div></div>
+        <div class="kpi"><div class="k">Margin</div><div class="v" id="kMargin">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Four exits <span style="text-transform:none;letter-spacing:0;font-weight:400">live</span></h2>
+      <div class="scroll">
+        <table id="exitTable">
+          <thead><tr><th>Exit</th><th>Sales</th><th>Cost</th><th>Profit</th><th>Margin</th><th>Mo.</th><th>Peak cash</th><th>Equity×</th><th>Return/yr</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="body" style="padding-top:10px">
+        <p class="note" id="exitNote">Each step adds profit, but also cash, time and market risk.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Where the money goes <span style="text-transform:none;letter-spacing:0;font-weight:400">per lot — <span id="barExit">homes</span></span></h2>
+      <div class="body">
+        <div class="moneybar" id="moneybar"></div>
+        <div class="legend" id="moneylegend"></div>
+      </div>
+    </div>
+
+    <div class="card lotPlan">
+      <h2>Site plan <span style="text-transform:none;letter-spacing:0;font-weight:400">schematic, not a surveyed plat</span></h2>
+      <div class="plan"><div id="planWrap"></div></div>
+    </div>
+
+    <div class="card lotOnly">
+      <h2>Where it breaks <span style="text-transform:none;letter-spacing:0;font-weight:400">build cost vs sale price</span></h2>
+      <div class="scroll"><table id="sensTable">
+        <thead><tr><th>Build $/sf</th><th>All-in</th><th>Profit @ conservative</th><th>Margin</th><th>Profit @ contract</th><th>Margin</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>What the layout shows</h2>
+      <div class="body"><ul class="checks" id="checks"></ul></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Gates before any offer</summary>
+        <div class="body">
+          <ol class="gates">
+            <li><b>Access.</b> Confirm legal, recorded access to a public road — not a neighbor's goodwill and not a paper easement. Landlocked land is worth farm ground.</li>
+            <li><b>Zoning and entitlement path.</b> Pull the actual code section: min lot size, width, setbacks, density, and whether the plan needs a rezoning, variance, or hearing. Time is a cost.</li>
+            <li><b>Stream / flood / wetlands.</b> Get the determination from the agency, not a map. A buffer eats lots and a crossing needs its own permit.</li>
+            <li><b>Utilities.</b> Nearest sewer main, its depth and capacity; water main size and pressure; who pays the off-site extension. Septic needs a perc test on the actual lot.</li>
+            <li><b>Survey + topo.</b> Replace GIS and LiDAR screening with a real boundary, topo, and tree survey before money goes hard.</li>
+            <li><b>Geotech.</b> Rock, caliche, expansive soils, groundwater. Borings before you price earthwork.</li>
+            <li><b>Owner and title.</b> Who actually owns it, what is recorded against it, and will they sell at a number the deal supports.</li>
+            <li><b>Exit proof.</b> Three closed comps for the finished product, and a builder or buyer who will commit before you close.</li>
+          </ol>
+          <p class="note">Screening output only. Not an appraisal, survey, engineering, or legal opinion. Every number here is an estimate until a quote, a recorded document, or a closed sale replaces it.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MainLand engine — one pure function. Change inputs, get answers.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const n = id => { const v = Number($(id).value); return Number.isFinite(v) ? v : 0; };
+
+let SCEN = 'base';
+let MODE = 'sub';
+const SCEN_MULT = {
+  down: { rev: 0.92, cost: 1.06, label: 'Downside' },
+  base: { rev: 1.00, cost: 1.00, label: 'Base' },
+  up:   { rev: 1.08, cost: 0.97, label: 'Upside' }
+};
+
+/* Unit costs lifted from the demo's own takeoff, then rounded to AZ-sensible defaults.
+   Every one is an input — replace with a local quote before this leaves screening. */
+const UNIT = {
+  streetLF: 195,        // 28 ft paved w/ curb + gutter
+  culdesac: 22000,      // per bulb
+  sewer: [ {max:10, cost:72}, {max:14, cost:98}, {max:18, cost:131}, {max:99, cost:168} ],
+  manholeSpacing: 200, manholeCost: 6300,
+  lateralLF: 35, lateralCost: 52,
+  offsiteSewer: 165,
+  waterLF: 1.05, waterMain: 60,
+  hydrantSpacing: 450, hydrantCost: 6500,
+  stormShare: 0.55, stormLF: 95, inletSpacing: 300, inletCost: 4500,
+  pondPerCF: 2.10,
+  earthFactor: 0.08,    // screening: pad sf x relief ft x factor / 27 = CY
+  wallCost: 55,
+  clearingPerAc: 4200,
+  dryPerLot: 2800
+};
+
+function sewerUnit(depth){
+  for (const b of UNIT.sewer) if (depth <= b.max) return b.cost;
+  return UNIT.sewer[UNIT.sewer.length-1].cost;
+}
+
+/* Monthly IRR via bisection on the cash-flow array. Returns annual rate or null. */
+function irr(cf){
+  if (!cf.length) return null;
+  const npv = r => cf.reduce((s,c,i)=> s + c/Math.pow(1+r,i), 0);
+  let lo = -0.9, hi = 3.0;
+  let flo = npv(lo), fhi = npv(hi);
+  if (Number.isNaN(flo) || Number.isNaN(fhi) || flo*fhi > 0) return null;
+  for (let k=0;k<200;k++){
+    const mid = (lo+hi)/2, fm = npv(mid);
+    if (Math.abs(fm) < 1e-7) return Math.pow(1+mid,12)-1;
+    if (flo*fm <= 0){ hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return Math.pow(1+(lo+hi)/2,12)-1;
+}
+
+/* Build a monthly cash flow: land at M0, costs spread evenly, revenue at exit. */
+function cashFlow(totalCost, landAtZero, revenue, months){
+  const m = Math.max(1, Math.round(months));
+  const cf = new Array(m+1).fill(0);
+  cf[0] -= landAtZero;
+  const rest = Math.max(0, totalCost - landAtZero);
+  for (let i=1;i<=m;i++) cf[i] -= rest/m;
+  cf[m] += revenue;
+  return cf;
+}
+
+/* Shared exit math for both modes. */
+function mkExit(name, revenue, costBeforeSell, months, landAtZero, fin){
+  const selling = revenue*fin.sellPct;
+  const loanBase = Math.max(0, costBeforeSell - landAtZero);
+  const loan = loanBase*fin.ltc;
+  const interest = loan*fin.rate*(months/12)*0.55;   // average draw ~55% of committed
+  const origFee = loan*fin.orig;
+  const cost = costBeforeSell + selling + interest + origFee;
+  const profit = revenue - cost;
+  const margin = revenue ? profit/revenue : 0;
+  const cf = cashFlow(cost - interest - origFee, landAtZero, revenue, months);
+  const equity = Math.max(1, cost - loan);
+  return { name, revenue, cost, profit, margin, months, peakCash: equity,
+           eqMult: (profit + equity)/equity, returnYr: irr(cf), loan, principal: costBeforeSell };
+}
+
+function calc(){
+  const s = SCEN_MULT[SCEN];
+
+  /* ---- LAND ---- */
+  const acres = n('acres');
+  const buffer = Math.min(acres, n('bufferAc') + n('steepAc'));
+  const usableAc = Math.max(0, acres - buffer);
+  const rowPct = Math.min(90, Math.max(0, n('rowPct')))/100;
+  const netAc = usableAc * (1 - rowPct);
+  const netSf = netAc * 43560;
+
+  /* ---- YIELD ---- */
+  const minLotSf = Math.max(1, n('minLotSf'));
+  const byArea = Math.floor(netSf / minLotSf);
+  const frontage = Math.max(1, n('frontage'));
+  const minW = Math.max(1, n('minLotW'));
+  const minD = Math.max(1, n('minLotD'));
+  const byWidth = Math.floor(netSf / (Math.max(frontage, minW) * minD));
+  const lots = Math.max(0, Math.min(byArea, byWidth));
+  const avgLotSf = lots ? netSf/lots : 0;
+
+  /* ---- HORIZONTAL TAKEOFF ---- */
+  const streetLF = lots * n('streetPerLot') + n('entryLF');
+  const streets = streetLF * n('streetPerLF') + n('culdesacs')*UNIT.culdesac;
+  const sUnit = sewerUnit(n('sewerDepth'));
+  const sewerLF = streetLF;
+  const sewer = sewerLF*sUnit
+    + Math.ceil(sewerLF/UNIT.manholeSpacing)*UNIT.manholeCost
+    + lots*UNIT.lateralLF*UNIT.lateralCost
+    + n('offsiteSewerLF')*UNIT.offsiteSewer;
+  const waterLF = streetLF*UNIT.waterLF + n('offsiteWaterLF');
+  const water = waterLF*UNIT.waterMain
+    + Math.ceil(sewerLF/UNIT.hydrantSpacing)*UNIT.hydrantCost;
+  const stormLF = streetLF*UNIT.stormShare;
+  const storm = stormLF*UNIT.stormLF + Math.ceil(stormLF/UNIT.inletSpacing)*UNIT.inletCost;
+
+  /* detention: 6-in storm on 21% hard surface, the demo's own rule */
+  const imperv = 0.21, rainIn = 6;
+  const detNeedCF = acres*43560*imperv*(rainIn/12);
+  const pondAc = Math.max(0, (acres - buffer) * 0.045);
+  const detHaveCF = pondAc*43560*4;              // 4 ft deep
+  const detention = Math.max(detNeedCF - detHaveCF, 0) * UNIT.pondPerCF;
+
+  const earthCY = netSf * n('reliefFt') * UNIT.earthFactor / 27;
+  const earthwork = earthCY * n('cyCost');
+  const walls = n('wallSf')*UNIT.wallCost;
+  const clearing = acres*UNIT.clearingPerAc;
+  const dry = lots*UNIT.dryPerLot;
+
+  const hard = streets + sewer + water + storm + detention + earthwork + walls + clearing + dry;
+  const cont = hard*n('contPct')/100;
+  const soft = (hard+cont)*n('softPct')/100;
+  const horizontal = (hard+cont+soft)*s.cost;
+
+  const fees = lots*n('feePerLot')*s.cost;
+  const paperSoft = n('paperSoft')*s.cost;
+  const land = n('landPrice')*s.cost;
+  const landClosing = land*n('closePct')/100;
+  const landBasis = land + landClosing;
+
+  /* ---- EXITS ---- */
+  const lotsR = lots;
+  const paperSale = lotsR*n('lotPrice')*s.rev;
+  const padSale = lotsR*n('padPrice')*s.rev;
+  const homeSale = lotsR*n('homePrice')*s.rev;
+  const vertical = lotsR*n('homeSf')*n('buildPsf')*s.cost;
+
+  const sellPct = n('sellPct')/100;
+  const rate = n('rate')/100, ltc = n('ltc')/100, orig = n('origPct')/100;
+
+  function exit(name, revenue, costBeforeSell, months, landAtZero){
+    return mkExit(name, revenue, costBeforeSell, months, landAtZero, {sellPct, rate, ltc, orig});
+  }
+
+  const hold = { name:'Hold land as-is', revenue: landBasis, cost: landBasis, profit: 0,
+                 margin: 0, months: 0, peakCash: landBasis, eqMult: 1, returnYr: 0, loan: 0 };
+  const exits = [
+    hold,
+    exit('Sell paper lots', paperSale, landBasis + lots*paperSoft, n('moPaper'), landBasis),
+    exit('Sell finished pads', padSale, landBasis + horizontal, n('moPads'), landBasis),
+    exit('Build & sell homes', homeSale, landBasis + horizontal + vertical + fees, n('moHomes'), landBasis)
+  ];
+
+  const best = exits.slice(1).reduce((a,b)=> b.profit > a.profit ? b : a, exits[1]);
+
+  /* ---- plan geometry ---- */
+  const siteSf = acres*43560;
+  const aspect = 1.35;
+  const W = Math.sqrt(siteSf/aspect), H = siteSf/W;
+  const lotW = Math.max(frontage, minW);
+  const perRow = Math.max(1, Math.floor((W-80)/lotW));
+  const rows = lots ? Math.ceil(lots/perRow) : 0;
+  const rowDepth = Math.max(minD, avgLotSf/lotW);
+
+  return {
+    acres, buffer, usableAc, netAc, lots, avgLotSf, streetLF, streets, sewer, water, storm,
+    detention, detNeedCF, detHaveCF, pondAc, earthCY, earthwork, walls, clearing, dry,
+    hard, cont, soft, horizontal, fees, land, landClosing, landBasis, vertical,
+    paperSale, padSale, homeSale, exits, best, siteSf, W, H, lotW, perRow, rows, rowDepth,
+    totalHorizPerLot: lots ? horizontal/lots : 0,
+    landPerLot: lots ? landBasis/lots : 0
+  };
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
+const money = v => (v<0?'-$':'$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const moneyM = v => (v<0?'-$':'$') + (Math.abs(v)/1e6).toFixed(2) + 'M';
+const pct = v => (v*100).toFixed(1) + '%';
+
+function render(){
+  if (MODE === 'lot') return renderLot();
+  const d = calc();
+  $('kL1').textContent = 'Buildable lots';
+  $('kL2').textContent = 'Net lot acres';
+  $('kL3').textContent = 'Horizontal $/lot';
+  $('kL4').textContent = 'Land $/lot';
+
+  $('kLots').textContent = d.lots;
+  $('kNetAc').textContent = d.netAc.toFixed(2) + ' ac';
+  $('kHoriz').textContent = money(d.totalHorizPerLot);
+  $('kLandLot').textContent = money(d.landPerLot);
+  $('kProfit').textContent = moneyM(d.best.profit);
+  $('kMargin').textContent = pct(d.best.margin);
+
+  const target = n('targetMargin')/100;
+  $('hbuName').textContent = d.best.name;
+  $('hbuSub').textContent = d.lots + ' lots · ' + moneyM(d.best.revenue) + ' sales · ' + d.best.months + ' months · ' + pct(d.best.returnYr==null?0:d.best.returnYr) + '/yr';
+  const badge = $('verdictBadge');
+  if (d.lots < 4){ badge.className='badge no'; badge.textContent='No subdivision here'; }
+  else if (d.best.profit <= 0) { badge.className='badge no'; badge.textContent='Does not clear zero — renegotiate'; }
+  else if (d.best.margin >= target) { badge.className='badge go'; badge.textContent='Passes your ' + (target*100).toFixed(0) + '% margin'; }
+  else { badge.className='badge mid'; badge.textContent='Below your ' + (target*100).toFixed(0) + '% margin'; }
+
+  /* exits table */
+  const tb = $('exitTable').querySelector('tbody');
+  tb.innerHTML = d.exits.map(e=>{
+    const cls = e === d.best ? 'best' : '';
+    return `<tr class="${cls}">
+      <td>${e.name}${e===d.best?' <span style="color:var(--gold-dk);font-size:10px">◆</span>':''}<span class="mob">${e.months} mo · peak ${moneyM(e.peakCash)} · ${e.eqMult.toFixed(2)}x · ${e.returnYr==null?'—':pct(e.returnYr)}/yr</span></td>
+      <td>${moneyM(e.revenue)}</td>
+      <td>${moneyM(e.cost)}</td>
+      <td class="${e.profit>=0?'pos':'neg'}">${moneyM(e.profit)}</td>
+      <td class="${e.margin>=target?'pos':(e.margin<0?'neg':'')}">${pct(e.margin)}</td>
+      <td>${e.months}</td>
+      <td>${moneyM(e.peakCash)}</td>
+      <td>${e.eqMult.toFixed(2)}x</td>
+      <td>${e.returnYr==null?'—':pct(e.returnYr)}</td>
+    </tr>`;
+  }).join('');
+  $('exitNote').textContent = d.best.profit > 0
+    ? 'Best exit is ' + d.best.name.toLowerCase() + ' at ' + moneyM(d.best.profit) + ' profit. Every step up adds profit, cash and time — check the downside before you believe it.'
+    : 'No exit clears zero at these numbers. The land is priced above what it produces — that is a renegotiation, not a build.';
+
+  /* money bar (per lot, homes exit) */
+  const price = d.homeSale/Math.max(1,d.lots);
+  const parts = [
+    ['Land + closing', d.landBasis/Math.max(1,d.lots), '#3d4650'],
+    ['Horizontal', d.horizontal/Math.max(1,d.lots), '#8a6a2f'],
+    ['Fees', d.fees/Math.max(1,d.lots), '#b08a3a'],
+    ['Vertical build', d.vertical/Math.max(1,d.lots), '#b02a2a'],
+    ['Selling', price*n('sellPct')/100, '#6b7683'],
+    ['Profit', Math.max(0,price - (d.landBasis+d.horizontal+d.fees+d.vertical)/Math.max(1,d.lots) - price*n('sellPct')/100), '#1f7a4d']
+  ];
+  const total = parts.reduce((s,p)=>s+p[1],0) || 1;
+  $('moneybar').innerHTML = parts.map(p=>`<div title="${p[0]}: ${money(p[1])}" style="width:${Math.max(0,p[1]/total*100)}%;background:${p[2]}"></div>`).join('');
+  $('moneylegend').innerHTML = parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${money(p[1])}</span>`).join('');
+  $('barExit').textContent = 'homes exit · ' + money(price) + ' per home';
+
+  /* checks */
+  const checks = [];
+  const deep = n('sewerDepth');
+  const mainDepth = 12;
+  if (deep <= mainDepth) checks.push(['ok', `Gravity sewer works: ${deep.toFixed(1)} ft at the low end, inside a ${mainDepth} ft main. No lift station.`]);
+  else checks.push(['badc', `Sewer is ${deep.toFixed(1)} ft deep against a ${mainDepth} ft main — that is a lift station or a deeper tie-in. Price it before you bid.`]);
+  if (n('entryLF') > 0) checks.push(['warn', `Entry drive is ${n('entryLF')} LF with no lots on it — ${money(n('entryLF')*n('streetPerLF'))} of street that sells nothing.`]);
+  if (d.detNeedCF > d.detHaveCF) checks.push(['warn', `Detention short: a 6 in storm on 21% hard surface needs ${Math.round(d.detNeedCF).toLocaleString()} CF, the pond only holds ${Math.round(d.detHaveCF).toLocaleString()} CF.`]);
+  else checks.push(['ok', `Detention covers it: ${Math.round(d.detNeedCF).toLocaleString()} CF needed, ${Math.round(d.detHaveCF).toLocaleString()} CF in the pond.`]);
+  checks.push(['ok', `${d.lots} lots at ${Math.round(d.avgLotSf).toLocaleString()} sf average, against a ${n('minLotSf').toLocaleString()} sf minimum.`]);
+  const frontPerLot = d.streetLF/Math.max(1,d.lots);
+  checks.push([frontPerLot>95?'warn':'ok', `${Math.round(frontPerLot)} LF of street per lot. Above 95 means the layout is paying for road it cannot sell.`]);
+  checks.push(['ok', `Hydrants every ${UNIT.hydrantSpacing} ft or less — ${Math.ceil(d.streetLF/UNIT.hydrantSpacing)} total.`]);
+  if (d.earthCY > 0) checks.push(['warn', `Earthwork screening: ${Math.round(d.earthCY).toLocaleString()} CY at ${money(n('cyCost'))}/CY. This is the number most likely to be wrong — get borings and an engineer's mass balance.`]);
+  checks.push(['warn', `Every input here is a screening assumption. Replace land price with the contract, unit costs with a sub's quote, and sales with closed comps before this goes to a lender.`]);
+
+  $('checks').innerHTML = checks.map(c=>`<li class="${c[0]}"><span class="ic">${c[0]==='ok'?'✓':(c[0]==='warn'?'!':'✕')}</span><span>${c[1]}</span></li>`).join('');
+
+  const fw = Math.max(n('frontage'), n('minLotW'));
+  $('codeNote').textContent = `Max by area: ${Math.floor(Math.max(0,(d.acres-d.buffer)*(1-n('rowPct')/100))*43560/n('minLotSf'))} lots. Frontage × depth rule: ${Math.floor(Math.max(0,(d.acres-d.buffer)*(1-n('rowPct')/100))*43560/(fw*n('minLotD')))} lots. The smaller one wins.`;
+
+  drawPlan(d);
+}
+
+/* ============================================================
+   Single lot / one home
+   ============================================================ */
+function calcLot(){
+  const s = SCEN_MULT[SCEN];
+  const ac = n('lotAc');
+  const basis = n('lotBasis')*s.cost;
+  const site = n('lotSite')*s.cost;
+  const soft = n('lotSoft')*s.cost;
+  const sf = n('lotSf');
+  const psf = n('lotPsf')*s.cost;
+  const build = sf*psf;
+  const low = n('lotLow')*s.rev;
+  const high = n('lotHigh')*s.rev;
+  const lotVal = n('lotValue')*s.rev;
+  const months = n('lotMonths');
+
+  const fin = { sellPct: n('sellPct')/100, rate: n('rate')/100, ltc: n('ltc')/100, orig: n('origPct')/100 };
+  const allIn = basis + site + soft + build;
+
+  const exits = [
+    mkExit('Sell lot vacant', lotVal, basis, 3, basis, fin),
+    mkExit('Build & sell — conservative', low, allIn, months, basis, fin),
+    mkExit('Build & sell — contract', high, allIn, months, basis, fin)
+  ];
+  const best = exits.reduce((a,b)=> b.profit > a.profit ? b : a, exits[0]);
+
+  return { ac, basis, site, soft, sf, psf, build, allIn, low, high, lotVal, months,
+           exits, best, siteSoft: site+soft,
+           allInPerSf: sf ? allIn/sf : 0, lowPerSf: sf ? low/sf : 0, highPerSf: sf ? high/sf : 0 };
+}
+
+function renderLot(){
+  const d = calcLot();
+  const target = n('targetMargin')/100;
+
+  $('kL1').textContent = 'Home size';
+  $('kL2').textContent = 'Lot acres';
+  $('kL3').textContent = 'Sitework + soft';
+  $('kL4').textContent = 'Land basis';
+  $('kLots').textContent = d.sf.toLocaleString() + ' sf';
+  $('kNetAc').textContent = d.ac.toFixed(2) + ' ac';
+  $('kHoriz').textContent = money(d.siteSoft);
+  $('kLandLot').textContent = money(d.basis);
+  $('kProfit').textContent = moneyM(d.best.profit);
+  $('kMargin').textContent = pct(d.best.margin);
+
+  $('hbuName').textContent = d.best.name;
+  $('hbuSub').textContent = money(d.best.revenue) + ' sale · ' + d.months + ' mo · ' +
+    (d.best.returnYr==null?'—':pct(d.best.returnYr)) + '/yr';
+  const badge = $('verdictBadge');
+  if (d.best.profit <= 0){ badge.className='badge no'; badge.textContent='Does not clear zero at this cost'; }
+  else if (d.best.margin >= target){ badge.className='badge go'; badge.textContent='Passes your ' + (target*100).toFixed(0) + '% margin'; }
+  else { badge.className='badge mid'; badge.textContent='Below your ' + (target*100).toFixed(0) + '% margin'; }
+
+  const tb = $('exitTable').querySelector('tbody');
+  tb.innerHTML = d.exits.map(e=>{
+    const cls = e === d.best ? 'best' : '';
+    return `<tr class="${cls}">
+      <td>${e.name}${e===d.best?' <span style="color:var(--gold-dk);font-size:10px">◆</span>':''}<span class="mob">${e.months} mo · peak ${moneyM(e.peakCash)} · ${e.eqMult.toFixed(2)}x · ${e.returnYr==null?'—':pct(e.returnYr)}/yr</span></td>
+      <td>${moneyM(e.revenue)}</td>
+      <td>${moneyM(e.cost)}</td>
+      <td class="${e.profit>=0?'pos':'neg'}">${moneyM(e.profit)}</td>
+      <td class="${e.margin>=target?'pos':(e.margin<0?'neg':'')}">${pct(e.margin)}</td>
+      <td>${e.months}</td>
+      <td>${moneyM(e.peakCash)}</td>
+      <td>${e.eqMult.toFixed(2)}x</td>
+      <td>${e.returnYr==null?'—':pct(e.returnYr)}</td>
+    </tr>`;
+  }).join('');
+
+  $('exitNote').textContent = d.best.profit > 0
+    ? 'Best path is ' + d.best.name.toLowerCase() + ' at ' + moneyM(d.best.profit) + '. The gap between the conservative sale and the contract is the price risk you are carrying — not a bonus.'
+    : 'Nothing clears zero at this cost. That means the build cost, the land basis, or the sale price is wrong — find out which before you spend.';
+
+  const price = d.best.revenue;
+  const parts = [
+    ['Land basis', d.basis, '#3d4650'],
+    ['Sitework + soft', d.siteSoft, '#8a6a2f'],
+    ['Build', d.build, '#b02a2a'],
+    ['Selling', price*n('sellPct')/100, '#6b7683'],
+    ['Profit', Math.max(0, price - (d.basis + d.siteSoft + d.build) - price*n('sellPct')/100), '#1f7a4d']
+  ];
+  const total = parts.reduce((a,p)=>a+p[1],0) || 1;
+  $('moneybar').innerHTML = parts.map(p=>`<div title="${p[0]}: ${money(p[1])}" style="width:${Math.max(0,p[1]/total*100)}%;background:${p[2]}"></div>`).join('');
+  $('moneylegend').innerHTML = parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${money(p[1])}</span>`).join('');
+  $('barExit').textContent = 'per home · ' + money(price) + ' sale';
+
+  const checks = [];
+  checks.push([d.best.margin >= target ? 'ok' : 'warn',
+    `All-in ${money(d.allIn)} (${money(d.allInPerSf)}/sf) against a ${money(d.low)} conservative sale (${money(d.lowPerSf)}/sf).`]);
+  const buildShare = d.low ? d.allIn/d.low : 0;
+  checks.push([buildShare > 0.8 ? 'badc' : (buildShare > 0.7 ? 'warn' : 'ok'),
+    `Cost is ${pct(buildShare)} of the conservative sale. Above 80% there is no room for one bad subcontractor.`]);
+  const spread = d.high - d.low;
+  if (spread > 0) checks.push(['warn',
+    `The contract price sits ${money(spread)} (${pct(spread/d.low)}) above the conservative sale. That spread is the whole case for building — verify it with a real buyer, not a listing.`]);
+  checks.push(['warn',
+    `Selling the lot vacant nets ${money(d.exits[0].profit)}. Building replaces that with ${money(d.best.profit)} over ${d.months} months — and ${moneyM(d.best.peakCash)} of cash at peak.`]);
+  checks.push(['ok',
+    `Peak cash ${money(d.best.peakCash)} · equity multiple ${d.best.eqMult.toFixed(2)}x. If that cash is not committed, the deal is not real.`]);
+  checks.push(['warn',
+    `Sitework ${money(d.site)} and soft costs ${money(d.soft)} are placeholders until a sub and the title company replace them.`]);
+  $('checks').innerHTML = checks.map(c=>`<li class="${c[0]}"><span class="ic">${c[0]==='ok'?'✓':(c[0]==='warn'?'!':'✕')}</span><span>${c[1]}</span></li>`).join('');
+
+  /* sensitivity: build $/sf vs the two sale prices */
+  const levels = [225, 250, 275, 300, 325, 350, 375];
+  $('sensTable').querySelector('tbody').innerHTML = levels.map(lvl=>{
+    const allIn = d.basis + d.site + d.soft + d.sf*lvl;
+    const a = mkExit('x', d.low, allIn, d.months, d.basis, finLocal());
+    const b = mkExit('x', d.high, allIn, d.months, d.basis, finLocal());
+    const mark = Math.abs(lvl - n('lotPsf')) < 1 ? ' style="background:#fffaf0;font-weight:600"' : '';
+    return `<tr${mark}><td>$${lvl}</td><td>${moneyM(allIn)}</td>
+      <td class="${a.profit>=0?'pos':'neg'}">${moneyM(a.profit)}</td><td>${pct(a.margin)}</td>
+      <td class="${b.profit>=0?'pos':'neg'}">${moneyM(b.profit)}</td><td>${pct(b.margin)}</td></tr>`;
+  }).join('');
+
+  $('codeNote').textContent = '';
+}
+
+function finLocal(){
+  return { sellPct: n('sellPct')/100, rate: n('rate')/100, ltc: n('ltc')/100, orig: n('origPct')/100 };
+}
+
+/* ============================================================
+   Schematic site plan
+   ============================================================ */
+function drawPlan(d){
+  const pad = 30;
+  const w = 900, h = Math.max(300, Math.min(560, 900*(d.H/d.W)));
+  const sx = (w-2*pad)/d.W, sy = (h-2*pad)/d.H;
+  const sc = Math.min(sx,sy);
+  const siteW = d.W*sc, siteH = d.H*sc;
+  const x0 = (w-siteW)/2, y0 = (h-siteH)/2;
+
+  const lotWpx = d.lotW*sc, lotDpx = d.rowDepth*sc;
+  const perRow = Math.max(1, Math.floor((siteW-24)/lotWpx));
+  const rowGap = 16; // street width px
+  let parts = [];
+
+  // site
+  parts.push(`<rect x="${x0}" y="${y0}" width="${siteW}" height="${siteH}" fill="#dfe7dc" stroke="#9aa8a0" stroke-width="1.5"/>`);
+
+  // buffer strip along top
+  const bufH = d.acres>0 ? (d.buffer/d.acres)*siteH*0.55 : 0;
+  if (bufH > 2) parts.push(`<rect x="${x0}" y="${y0}" width="${siteW}" height="${bufH}" fill="#cfe3ef" opacity=".85"/>
+    <text x="${x0+8}" y="${y0+bufH-6}" font-size="11" fill="#2b6cb0" font-family="Inter,Arial">stream / buffer ${d.buffer.toFixed(2)} ac</text>`);
+
+  // rows of lots with street between
+  let placed = 0;
+  let y = y0 + bufH + 14;
+  let rowIndex = 0;
+  const maxRows = Math.floor((siteH - bufH - 40) / (lotDpx + rowGap)) || 1;
+  const lotsPerRow = Math.min(perRow, Math.ceil(d.lots/Math.max(1,maxRows)));
+  const rowsUsed = Math.max(1, Math.ceil(d.lots/Math.max(1,lotsPerRow)));
+  const lotScaleH = Math.min(lotDpx, (siteH - bufH - 40 - rowsUsed*rowGap)/Math.max(1,rowsUsed));
+
+  for (let r=0; r<rowsUsed; r++){
+    const yy = y0 + bufH + 14 + r*(lotScaleH + rowGap);
+    // street
+    parts.push(`<rect x="${x0+6}" y="${yy-9}" width="${siteW-12}" height="7" fill="#8d949c" rx="2"/>`);
+    parts.push(`<line x1="${x0+10}" y1="${yy-5.5}" x2="${x0+siteW-10}" y2="${yy-5.5}" stroke="#f6f7f8" stroke-width="1" stroke-dasharray="7 7"/>`);
+    for (let c=0;c<lotsPerRow;c++){
+      if (placed >= d.lots) break;
+      const xx = x0 + 12 + c*lotWpx;
+      if (xx + lotWpx > x0 + siteW - 6) break;
+      const premium = (c+r)%5===0;
+      parts.push(`<rect x="${xx+1.5}" y="${yy+2}" width="${Math.max(2,lotWpx-3)}" height="${Math.max(2,lotScaleH-4)}" fill="${premium?'#f3ead6':'#eef3e6'}" stroke="#8fa08b" stroke-width=".7"/>`);
+      if (lotWpx > 26 && lotScaleH > 20){
+        parts.push(`<rect x="${xx+lotWpx*0.22}" y="${yy+6}" width="${lotWpx*0.56}" height="${Math.min(lotScaleH*0.42, lotWpx*0.5)}" fill="#fff" stroke="#b9c2c8" stroke-width=".7"/>`);
+        parts.push(`<text x="${xx+lotWpx/2}" y="${yy+lotScaleH-6}" font-size="8" fill="#6b7683" text-anchor="middle" font-family="Inter,Arial">${placed+1}</text>`);
+      }
+      placed++;
+    }
+  }
+
+  // detention pond
+  const pondW = Math.max(26, siteW*0.16), pondH = Math.max(18, siteH*0.12);
+  parts.push(`<polygon points="${x0+siteW-pondW-10},${y0+siteH-pondH-10} ${x0+siteW-10},${y0+siteH-pondH-6} ${x0+siteW-14},${y0+siteH-8} ${x0+siteW-pondW-16},${y0+siteH-12}" fill="#9fd3e8" stroke="#4a93b5" stroke-width="1"/>`);
+  parts.push(`<text x="${x0+siteW-pondW}" y="${y0+siteH-14}" font-size="9" fill="#2b6cb0" font-family="Inter,Arial">pond</text>`);
+
+  // entry arrow
+  parts.push(`<text x="${x0+8}" y="${y0+siteH-6}" font-size="10" fill="#3d4650" font-family="Inter,Arial">entry</text>`);
+
+  // scale + north
+  const scaleFt = 200, scalePx = scaleFt*sc;
+  parts.push(`<g><line x1="${pad}" y1="${h-14}" x2="${pad+scalePx}" y2="${h-14}" stroke="#3d4650" stroke-width="2"/>
+    <line x1="${pad}" y1="${h-18}" x2="${pad}" y2="${h-10}" stroke="#3d4650" stroke-width="2"/>
+    <line x1="${pad+scalePx}" y1="${h-18}" x2="${pad+scalePx}" y2="${h-10}" stroke="#3d4650" stroke-width="2"/>
+    <text x="${pad+scalePx/2}" y="${h-20}" font-size="10" fill="#3d4650" text-anchor="middle" font-family="Inter,Arial">${scaleFt} ft</text></g>`);
+  parts.push(`<text x="${w-pad}" y="${h-12}" font-size="10" fill="#3d4650" text-anchor="end" font-family="Inter,Arial">N ↑</text>`);
+  parts.push(`<text x="${w-pad}" y="${pad-8}" font-size="11" fill="#6b7683" text-anchor="end" font-family="Inter,Arial">${d.lots} lots · ${d.acres.toFixed(2)} ac gross · ${placed} drawn</text>`);
+
+  $('planWrap').innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic subdivision layout">${parts.join('')}</svg>`;
+}
+
+/* ============================================================
+   Wiring
+   ============================================================ */
+document.querySelectorAll('input[type=number]').forEach(el=>{
+  el.addEventListener('input', render);
+});
+
+$('modeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  MODE = b.dataset.mode;
+  [...$('modeSeg').children].forEach(x=>x.classList.toggle('on', x===b));
+  document.body.classList.toggle('mode-lot', MODE==='lot');
+  render();
+});
+
+$('scenSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  SCEN = b.dataset.scen;
+  [...$('scenSeg').children].forEach(x=>x.classList.toggle('on', x===b));
+  $('scenName').textContent = SCEN_MULT[SCEN].label;
+  render();
+});
+
+function saveJSON(){
+  const out = {};
+  document.querySelectorAll('input[type=number]').forEach(el=>out[el.id]=el.value);
+  out._scenario = SCEN;
+  out._mode = MODE;
+  out._saved = new Date().toISOString().slice(0,10);
+  const blob = new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mainland-deal-' + out._saved + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function loadJSON(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const o = JSON.parse(r.result);
+      Object.keys(o).forEach(k=>{
+        if(k==='_scenario'){ SCEN=o[k]; [...$('scenSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.scen===SCEN)); $('scenName').textContent=SCEN_MULT[SCEN].label; }
+        else if(k==='_mode'){ MODE=o[k]; [...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.mode===MODE)); document.body.classList.toggle('mode-lot', MODE==='lot'); }
+        else if($(k)) $(k).value = o[k];
+      });
+      render();
+    }catch(err){ alert('That file did not parse as a saved deal.'); }
+  };
+  r.readAsText(f);
+}
+function copySummary(){
+  const d = calc();
+  const lines = [
+    'MainLand screen — ' + new Date().toISOString().slice(0,10) + ' (' + SCEN_MULT[SCEN].label + ')',
+    'Site: ' + d.acres.toFixed(2) + ' ac gross, ' + d.buffer.toFixed(2) + ' ac out, ' + d.netAc.toFixed(2) + ' ac net',
+    'Yield: ' + d.lots + ' lots at ' + Math.round(d.avgLotSf).toLocaleString() + ' sf avg',
+    'Horizontal: ' + money(d.horizontal) + ' (' + money(d.totalHorizPerLot) + '/lot)',
+    'Land basis: ' + money(d.landBasis) + ' (' + money(d.landPerLot) + '/lot)',
+    '',
+    ...d.exits.map(e=>`${e.name}: sales ${money(e.revenue)} · cost ${money(e.cost)} · profit ${money(e.profit)} · margin ${pct(e.margin)} · ${e.months} mo`),
+    '',
+    'Best: ' + d.best.name + ' at ' + money(d.best.profit) + ' (' + pct(d.best.margin) + ')',
+    'Screening estimates only — not an appraisal, survey or engineering opinion.'
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(
+    ()=>{ const b=event.target; if(b){const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200);} },
+    ()=>alert('Clipboard blocked — select the table and copy manually.')
+  );
+}
+
+render();
+</script>
+</body>
+</html>
