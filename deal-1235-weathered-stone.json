@@ -1,0 +1,21 @@
+{
+  "lotAc": "1.54",
+  "lotBasis": "117000",
+  "lotSite": "145000",
+  "lotSoft": "85000",
+  "lotSf": "3643",
+  "lotPsf": "275",
+  "lotLow": "2100000",
+  "lotHigh": "3000000",
+  "lotMonths": "18",
+  "lotValue": "195000",
+  "targetMargin": "25",
+  "sellPct": "6",
+  "ltc": "65",
+  "rate": "7.38",
+  "origPct": "1.5",
+  "_mode": "lot",
+  "_scenario": "base",
+  "_saved": "2026-11-19",
+  "_deal": "1235 W Weathered Stone Pl, Lot 118, Oro Valley AZ 85755 - parcel 219-19-4460"
+}

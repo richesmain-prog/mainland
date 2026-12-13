@@ -107,6 +107,18 @@
   body.mode-lot .subOnly{display:none}
   body.mode-lot .lotOnly{display:block}
   body.mode-lot .lotPlan{display:none}
+    input.text-left{text-align:left}
+  .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(20,24,29,0.7);z-index:9999;align-items:center;justify-content:center;padding:16px}
+  .modal-overlay.open{display:flex}
+  .modal-box{background:#fff;border-radius:10px;max-width:520px;width:100%;box-shadow:0 14px 40px rgba(0,0,0,0.3);overflow:hidden;border:1px solid var(--line)}
+  .modal-box h3{margin:0;padding:12px 16px;background:var(--ink);color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.03em}
+  .modal-box .m-body{padding:14px 16px}
+  .modal-box textarea{width:100%;height:130px;padding:10px;font-family:inherit;font-size:12px;border:1px solid #ccd3da;border-radius:6px;box-sizing:border-box;resize:vertical}
+  .modal-box .m-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:#f8fafc;border-top:1px solid var(--line)}
+  #propHeaderCard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:14px 18px;border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+  @media print{
+    #propHeaderCard{border:1px solid #14181d !important;border-left:6px solid #14181d !important;box-shadow:none;margin-bottom:14px;break-inside:avoid}
+  }
   @media print{
     body{background:#fff;font-size:11px}
     header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -130,6 +142,38 @@
 <div class="wrap">
   <!-- ============ INPUTS ============ -->
   <div class="col-in">
+    <!-- ============ PROPERTY & PARCEL ============ -->
+    <div class="card" style="border:1.5px solid var(--gold);">
+      <h2>Property &amp; Parcel <span style="font-size:10px;color:var(--gold-dk);font-weight:600;letter-spacing:0">US LOOKUP</span></h2>
+      <div class="body" style="padding-bottom:12px">
+        <!-- Direct Search -->
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <input type="text" id="propSearch" class="text-left" placeholder="Address, City, or Coordinates..." style="flex:1;font-size:12px;padding:7px 9px">
+          <button class="act primary" id="btnSearch" type="button" style="padding:7px 11px;font-size:11px;white-space:nowrap">Find</button>
+        </div>
+
+        <!-- 1-Tap LandGlide / Clipboard Button -->
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button class="act" id="btnPasteLandGlide" type="button" style="flex:1;background:#f0f7fc;border-color:#bcdcf5;color:#1c6ca1;padding:7px 6px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            Paste from LandGlide
+          </button>
+          <button class="act" id="btnOpenPasteModal" type="button" title="Paste raw text or notes" style="padding:7px 9px;font-size:11px;color:var(--mute)">
+            Raw Text
+          </button>
+        </div>
+
+        <!-- Status Pill -->
+        <div id="propStatus" style="display:none;font-size:11px;line-height:1.4;padding:6px 9px;border-radius:6px;margin-bottom:10px"></div>
+
+        <!-- Property Fields -->
+        <div class="field"><label>Project / Deal name</label><input type="text" id="dealName" class="text-left" value="Weathered Stone Spec"></div>
+        <div class="field"><label>Property address</label><input type="text" id="propAddress" class="text-left" value="1235 W Weathered Stone Pl, Oro Valley AZ 85755"></div>
+        <div class="field"><label>Parcel / APN</label><input type="text" id="propApn" class="text-left" value="219-19-4460"></div>
+        <div class="field"><label>County / State</label><input type="text" id="propJurisdiction" class="text-left" value="Pima County, AZ"></div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Scenario <span id="scenName" style="color:var(--gold-dk)">Base</span></h2>
       <div class="body">
@@ -243,6 +287,22 @@
 
   <!-- ============ OUTPUTS ============ -->
   <div class="col-out">
+    <div class="card" id="propHeaderCard">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700" id="outCountyLabel">PIMA COUNTY, AZ · PARCEL UNDERWRITE</div>
+          <div style="font-size:18px;font-weight:750;color:var(--ink);margin:2px 0" id="outProjectTitle">Weathered Stone Spec</div>
+          <div style="font-size:12px;color:var(--ink2)" id="outAddressSub">1235 W Weathered Stone Pl, Oro Valley AZ 85755</div>
+        </div>
+        <div style="text-align:right">
+          <div style="display:inline-block;background:#f4f5f7;border:1px solid #dcdfe3;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--ink2)">
+            APN: <span id="outApnBadge" style="color:var(--gold-dk);font-family:monospace">219-19-4460</span>
+          </div>
+          <div style="font-size:10px;color:var(--mute);margin-top:4px" id="outDateStamp">Screened: 2026-12-13</div>
+        </div>
+      </div>
+    </div>
+
     <div class="card verdict">
       <div class="left">
         <div class="kick">Highest &amp; best use</div>
@@ -816,14 +876,17 @@ $('scenSeg').addEventListener('click', e=>{
 
 function saveJSON(){
   const out = {};
-  document.querySelectorAll('input[type=number]').forEach(el=>out[el.id]=el.value);
+  document.querySelectorAll('input[type=number], input[type=text]').forEach(el=>{
+    if (el.id && el.id !== 'propSearch' && el.id !== 'pasteArea') out[el.id] = el.value;
+  });
   out._scenario = SCEN;
   out._mode = MODE;
   out._saved = new Date().toISOString().slice(0,10);
   const blob = new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'mainland-deal-' + out._saved + '.json';
+  const cleanApn = (out.propApn || 'deal').replace(/[^a-zA-Z0-9]/g, '-');
+  a.download = 'mainland-' + cleanApn + '-' + out._saved + '.json';
   a.click(); URL.revokeObjectURL(a.href);
 }
 function loadJSON(input){
@@ -837,32 +900,300 @@ function loadJSON(input){
         else if(k==='_mode'){ MODE=o[k]; [...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.mode===MODE)); document.body.classList.toggle('mode-lot', MODE==='lot'); }
         else if($(k)) $(k).value = o[k];
       });
+      updatePropHeader();
       render();
     }catch(err){ alert('That file did not parse as a saved deal.'); }
   };
   r.readAsText(f);
 }
 function copySummary(){
-  const d = calc();
+  const isLot = MODE === 'lot';
+  const d = isLot ? calcLot() : calc();
+  const deal = $('dealName') ? $('dealName').value : 'Land Deal';
+  const addr = $('propAddress') ? $('propAddress').value : '';
+  const apn = $('propApn') ? $('propApn').value : '';
+  const juris = $('propJurisdiction') ? $('propJurisdiction').value : 'USA';
+
   const lines = [
-    'MainLand screen — ' + new Date().toISOString().slice(0,10) + ' (' + SCEN_MULT[SCEN].label + ')',
-    'Site: ' + d.acres.toFixed(2) + ' ac gross, ' + d.buffer.toFixed(2) + ' ac out, ' + d.netAc.toFixed(2) + ' ac net',
-    'Yield: ' + d.lots + ' lots at ' + Math.round(d.avgLotSf).toLocaleString() + ' sf avg',
-    'Horizontal: ' + money(d.horizontal) + ' (' + money(d.totalHorizPerLot) + '/lot)',
-    'Land basis: ' + money(d.landBasis) + ' (' + money(d.landPerLot) + '/lot)',
+    'MainLand Deal Sheet — ' + deal,
+    (addr ? 'Address: ' + addr : ''),
+    (apn ? 'APN: ' + apn : ''),
+    'Jurisdiction: ' + juris,
+    'Scenario: ' + SCEN_MULT[SCEN].label + ' · Mode: ' + (isLot ? 'Single Lot Spec' : 'Subdivision'),
+    '----------------------------------------',
+    'Site: ' + (isLot ? d.ac.toFixed(2) + ' ac' : d.acres.toFixed(2) + ' ac gross, ' + d.netAc.toFixed(2) + ' ac net'),
+    (isLot ? 'Home: ' + d.sf.toLocaleString() + ' sf · Sitework: ' + money(d.siteSoft) : 'Yield: ' + d.lots + ' lots (' + Math.round(d.avgLotSf).toLocaleString() + ' sf avg) · Horiz: ' + money(d.horizontal)),
+    'Land basis: ' + (isLot ? money(d.basis) : money(d.landBasis) + ' (' + money(d.landPerLot) + '/lot)'),
     '',
     ...d.exits.map(e=>`${e.name}: sales ${money(e.revenue)} · cost ${money(e.cost)} · profit ${money(e.profit)} · margin ${pct(e.margin)} · ${e.months} mo`),
     '',
-    'Best: ' + d.best.name + ' at ' + money(d.best.profit) + ' (' + pct(d.best.margin) + ')',
+    'Best Exit: ' + d.best.name + ' at ' + money(d.best.profit) + ' (' + pct(d.best.margin) + ')',
     'Screening estimates only — not an appraisal, survey or engineering opinion.'
-  ];
+  ].filter(line => line !== '');
+
   navigator.clipboard.writeText(lines.join('\n')).then(
     ()=>{ const b=event.target; if(b){const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200);} },
-    ()=>alert('Clipboard blocked — select the table and copy manually.')
+    ()=>alert('Clipboard blocked — select and copy manually.')
   );
 }
 
+
+
+/* ============================================================
+   Property & Parcel Functions (LandGlide + US Geocoder + USGS)
+   ============================================================ */
+function updatePropHeader(){
+  const deal = $('dealName') ? ($('dealName').value || 'Untitled Deal') : 'Untitled Deal';
+  const addr = $('propAddress') ? ($('propAddress').value || 'No address specified') : '';
+  const apn = $('propApn') ? ($('propApn').value || '—') : '—';
+  const juris = $('propJurisdiction') ? ($('propJurisdiction').value || 'USA') : 'USA';
+  
+  if ($('outProjectTitle')) $('outProjectTitle').textContent = deal;
+  if ($('outAddressSub')) $('outAddressSub').textContent = addr;
+  if ($('outApnBadge')) $('outApnBadge').textContent = apn;
+  if ($('outCountyLabel')) $('outCountyLabel').textContent = juris.toUpperCase() + ' · PARCEL UNDERWRITE';
+  if ($('outDateStamp')) $('outDateStamp').textContent = 'Screened: ' + new Date().toISOString().slice(0,10);
+}
+
+['dealName','propAddress','propApn','propJurisdiction'].forEach(id=>{
+  const el = $(id);
+  if (el) el.addEventListener('input', updatePropHeader);
+});
+
+function parseParcelText(text){
+  const res = {};
+  if (!text || typeof text !== 'string') return res;
+
+  // 1. Acres extraction
+  let acMatch = text.match(/(?:acres?|ac|lot size|area)[\s:=]+([\d\.]+)/i);
+  if (!acMatch) acMatch = text.match(/([\d\.]+)\s*(?:acres?|ac)/i);
+  if (acMatch) res.acres = parseFloat(acMatch[1]);
+
+  // Sqft fallback if no acres
+  if (!res.acres) {
+    const sqMatch = text.match(/([\d,]+)\s*(?:sq\s*ft|sqft|sf)/i) || text.match(/(?:sq\s*ft|sqft|sf)[\s:=]+([\d,]+)/i);
+    if (sqMatch) {
+      const sf = parseFloat(sqMatch[1].replace(/,/g, ''));
+      if (sf > 500) res.acres = +(sf / 43560).toFixed(2);
+    }
+  }
+
+  // 2. APN / Parcel ID
+  let apnMatch = text.match(/(?:apn|parcel\s*(?:id|#|number)?|pin|tax\s*id)[\s:=#]+([A-Za-z0-9\-]{4,22})/i);
+  if (!apnMatch) apnMatch = text.match(/\b\d{3}[-\s]\d{2}[-\s]\d{3,4}[A-Za-z]?\b/);
+  if (apnMatch) res.apn = (apnMatch[1] || apnMatch[0]).trim();
+
+  // 3. County / State
+  const countyMatch = text.match(/(?:county|jurisdiction)[\s:=]+([A-Za-z\s]+?)(?:,|$|\n)/i);
+  if (countyMatch) res.county = countyMatch[1].trim();
+
+  // 4. Address
+  const addrMatch = text.match(/(?:address|situs|location)[\s:=]+([^\n\r]+)/i);
+  if (addrMatch) {
+    res.address = addrMatch[1].trim();
+  } else {
+    const streetMatch = text.match(/\b\d{1,6}\s+[NSEWnsew\.]*\s*[A-Za-z0-9\.\s]+(?:St|Street|Rd|Road|Dr|Drive|Ave|Avenue|Pl|Place|Ln|Lane|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Pkwy|Parkway|Loop|Trl|Trail)\b[^\n,;]*/i);
+    if (streetMatch) res.address = streetMatch[0].trim();
+  }
+
+  return res;
+}
+
+function applyParcelData(parsed, sourceLabel){
+  let applied = [];
+  if (parsed.apn) {
+    $('propApn').value = parsed.apn;
+    applied.push('APN ' + parsed.apn);
+  }
+  if (parsed.address) {
+    $('propAddress').value = parsed.address;
+    applied.push('Address');
+    if (!$('dealName').value || $('dealName').value === 'Sample Parcel Deal' || $('dealName').value === 'Weathered Stone Spec') {
+      const cleanName = parsed.address.split(',')[0].replace(/^\d+\s+/, '');
+      $('dealName').value = cleanName ? cleanName + ' Deal' : parsed.address.split(',')[0];
+    }
+  }
+  if (parsed.county) {
+    $('propJurisdiction').value = parsed.county + (parsed.state ? ', ' + parsed.state : '');
+    applied.push('County');
+  }
+  if (parsed.acres && !isNaN(parsed.acres)) {
+    if (MODE === 'lot') {
+      $('lotAc').value = parsed.acres;
+    } else {
+      $('acres').value = parsed.acres;
+    }
+    applied.push(parsed.acres + ' Acres');
+  }
+
+  updatePropHeader();
+  render();
+
+  const st = $('propStatus');
+  if (st) {
+    st.style.display = 'block';
+    st.style.background = '#eaf5ea';
+    st.style.color = '#1b6338';
+    st.style.border = '1px solid #b7e4c7';
+    st.innerHTML = '<strong>✓ ' + (sourceLabel || 'Imported') + ':</strong> ' + (applied.join(' · ') || 'Updated fields');
+  }
+}
+
+async function pasteFromClipboard(){
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const text = await navigator.clipboard.readText();
+      if (text && text.trim().length > 3) {
+        const parsed = parseParcelText(text);
+        if (parsed.apn || parsed.acres || parsed.address) {
+          applyParcelData(parsed, 'LandGlide / Clipboard');
+          return;
+        }
+      }
+    }
+  } catch(e) {
+    console.log('Clipboard read blocked:', e);
+  }
+  openPasteModal();
+}
+
+function openPasteModal(){
+  $('pasteModal').classList.add('open');
+  $('pasteArea').focus();
+}
+function closePasteModal(){
+  $('pasteModal').classList.remove('open');
+}
+function submitPasteArea(){
+  const text = $('pasteArea').value;
+  if (!text || !text.trim()) { closePasteModal(); return; }
+  const parsed = parseParcelText(text);
+  applyParcelData(parsed, 'Pasted Data');
+  closePasteModal();
+}
+function insertExampleText(){
+  $('pasteArea').value = '1235 W Weathered Stone Pl, Oro Valley AZ 85755\nParcel ID: 219-19-4460\nAcres: 1.54\nCounty: Pima\nOwner: Main Richard & Maria';
+}
+
+async function searchAddressDirect(){
+  const q = $('propSearch').value.trim();
+  const st = $('propStatus');
+  if (!q) {
+    st.style.display = 'block';
+    st.style.background = '#fef3c7';
+    st.style.color = '#92400e';
+    st.style.border = '1px solid #fde68a';
+    st.textContent = 'Please enter an address, city, or coordinates.';
+    return;
+  }
+
+  const apnCheck = q.match(/^\d{3}[-\s]\d{2}[-\s]\d{3,4}[A-Za-z]?$/);
+  if (apnCheck) {
+    $('propApn').value = q;
+    updatePropHeader();
+    st.style.display = 'block';
+    st.style.background = '#eaf5ea';
+    st.style.color = '#1b6338';
+    st.style.border = '1px solid #b7e4c7';
+    st.innerHTML = '<strong>✓ APN Assigned:</strong> ' + q + ' (Enter street address to fetch elevation & topo)';
+    return;
+  }
+
+  st.style.display = 'block';
+  st.style.background = '#eef6fc';
+  st.style.color = '#1e40af';
+  st.style.border = '1px solid #bfdbfe';
+  st.textContent = 'Searching US location & USGS elevation...';
+
+  try {
+    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(q) + '&addressdetails=1&countrycodes=us&limit=1', {
+      headers: { 'Accept': 'application/json' }
+    });
+    const data = await res.json();
+    if (!data || data.length === 0) {
+      st.style.background = '#fef2f2';
+      st.style.color = '#991b1b';
+      st.style.border = '1px solid #fecaca';
+      st.textContent = 'No matching US address found. Check spelling or add city/state.';
+      return;
+    }
+    const item = data[0];
+    const addr = item.address || {};
+    const street = [addr.house_number, addr.road].filter(Boolean).join(' ') || item.name || q;
+    const city = addr.city || addr.town || addr.village || addr.hamlet || '';
+    const state = addr.state || '';
+    const zip = addr.postcode || '';
+    const county = addr.county || '';
+
+    const fullAddr = [street, city, state, zip].filter(Boolean).join(', ');
+    $('propAddress').value = fullAddr;
+    $('propJurisdiction').value = [county, state].filter(Boolean).join(', ');
+    if (!$('dealName').value || $('dealName').value === 'Sample Parcel Deal' || $('dealName').value === 'Weathered Stone Spec') {
+      $('dealName').value = (street || city) + ' Deal';
+    }
+
+    const lat = parseFloat(item.lat);
+    const lon = parseFloat(item.lon);
+
+    let elevText = '';
+    try {
+      const epqsRes = await fetch('https://epqs.nationalmap.gov/v1/json?x=' + lon + '&y=' + lat + '&units=Feet');
+      const epqsData = await epqsRes.json();
+      if (epqsData && epqsData.value && epqsData.value > -100) {
+        const elev = Math.round(epqsData.value);
+        elevText = ' · Elev: ' + elev.toLocaleString() + ' ft';
+      }
+    } catch(e) {
+      console.log('EPQS fetch error:', e);
+    }
+
+    updatePropHeader();
+    render();
+
+    st.style.background = '#eaf5ea';
+    st.style.color = '#1b6338';
+    st.style.border = '1px solid #b7e4c7';
+    st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + elevText + '<br><small style="color:var(--mute)">Paste LandGlide pin or enter APN to attach parcel ID.</small>';
+
+  } catch(err) {
+    console.error('Search failed:', err);
+    st.style.background = '#fef2f2';
+    st.style.color = '#991b1b';
+    st.style.border = '1px solid #fecaca';
+    st.textContent = 'Network lookup failed. Check connection.';
+  }
+}
+
+if ($('btnSearch')) $('btnSearch').addEventListener('click', searchAddressDirect);
+if ($('propSearch')) $('propSearch').addEventListener('keydown', e => { if (e.key === 'Enter') searchAddressDirect(); });
+if ($('btnPasteLandGlide')) $('btnPasteLandGlide').addEventListener('click', pasteFromClipboard);
+if ($('btnOpenPasteModal')) $('btnOpenPasteModal').addEventListener('click', openPasteModal);
+
+updatePropHeader();
 render();
 </script>
+<!-- Modal for Manual Text / LandGlide Paste -->
+<div class="modal-overlay" id="pasteModal">
+  <div class="modal-box">
+    <h3>
+      <span>Paste LandGlide / Assessor Data</span>
+      <button type="button" onclick="closePasteModal()" style="background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">×</button>
+    </h3>
+    <div class="m-body">
+      <p style="font-size:12px;color:var(--mute);margin:0 0 8px">
+        Paste text copied from LandGlide, county assessor records, MLS, or notes. The parser will automatically extract the APN, gross acreage, and address.
+      </p>
+      <textarea id="pasteArea" placeholder="e.g.&#10;1235 W Weathered Stone Pl&#10;Parcel ID: 219-19-4460&#10;Acres: 1.54&#10;County: Pima"></textarea>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="act" onclick="insertExampleText()" style="font-size:11px">Insert LandGlide Example</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="act" onclick="closePasteModal()">Cancel</button>
+        <button type="button" class="act primary" onclick="submitPasteArea()">Parse &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
