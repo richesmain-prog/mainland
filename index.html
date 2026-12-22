@@ -364,6 +364,14 @@
       </div>
     </div>
 
+    <div class="card" id="parcelCard" style="display:none">
+      <h2>Parcel outline <span style="text-transform:none;letter-spacing:0;font-weight:400">the real boundary · from county GIS</span></h2>
+      <div class="body">
+        <div class="plan" id="parcelMap"></div>
+        <p class="note" id="parcelCaption"></p>
+      </div>
+    </div>
+
     <div class="card verdict">
       <div class="left">
         <div class="kick">Highest &amp; best use</div>
@@ -432,6 +440,7 @@
         <thead><tr><th>Build $/sf</th><th>All-in</th><th>Profit @ conservative</th><th>Margin</th><th>Profit @ contract</th><th>Margin</th></tr></thead>
         <tbody></tbody>
       </table></div>
+      <p class="note" id="sensNote"></p>
     </div>
 
     <div class="card">
@@ -772,6 +781,7 @@ function render(){
   checks.push(['ok', `Hydrants every ${UNIT.hydrantSpacing} ft or less — ${Math.ceil(d.streetLF/UNIT.hydrantSpacing)} total.`]);
   if (d.earthCY > 0) checks.push(['warn', `Earthwork screening: ${Math.round(d.earthCY).toLocaleString()} CY at ${money(n('cyCost'))}/CY. This is the number most likely to be wrong — get borings and an engineer's mass balance.`]);
   checks.push(['warn', `Every input here is a screening assumption. Replace land price with the contract, unit costs with a sub's quote, and sales with closed comps before this goes to a lender.`]);
+  const pbSub = parcelBullet(); if (pbSub) checks.unshift(pbSub);
 
   $('checks').innerHTML = checks.map(c=>`<li class="${c[0]}"><span class="ic">${c[0]==='ok'?'✓':(c[0]==='warn'?'!':'✕')}</span><span>${c[1]}</span></li>`).join('');
 
@@ -785,6 +795,7 @@ function render(){
   renderSeptic(d);
   drawSheet(d);
   drawPlan(d);
+  drawParcel(PARCEL);
 }
 
 /* ============================================================
@@ -890,6 +901,7 @@ function renderLot(){
     `Peak cash ${money(d.best.peakCash)} · equity multiple ${d.best.eqMult.toFixed(2)}x. If that cash is not committed, the deal is not real.`]);
   checks.push(['warn',
     `Sitework ${money(d.site)} and soft costs ${money(d.soft)} are placeholders until a sub and the title company replace them.`]);
+  const pbLot = parcelBullet(); if (pbLot) checks.unshift(pbLot);
   $('checks').innerHTML = checks.map(c=>`<li class="${c[0]}"><span class="ic">${c[0]==='ok'?'✓':(c[0]==='warn'?'!':'✕')}</span><span>${c[1]}</span></li>`).join('');
 
   /* sensitivity: build $/sf vs the two sale prices */
@@ -905,6 +917,12 @@ function renderLot(){
   }).join('');
 
   $('codeNote').textContent = '';
+  if ($('sensNote')) {
+    $('sensNote').textContent = (PARCEL && PARCEL.apn)
+      ? 'Parcel ' + PARCEL.apn + (PARCEL.acres != null ? ' · ' + PARCEL.acres + ' ac' : '') + (PARCEL.sqft ? ' (' + PARCEL.sqft.toLocaleString() + ' sf)' : '') + '. Build $/sf is swept below against your two sale cases.'
+      : 'Build $/sf swept below against your two sale cases.';
+  }
+  drawParcel(PARCEL);
 }
 
 function finLocal(){
@@ -1102,6 +1120,45 @@ function drawSheet(d){
   $('sheetNote').textContent = 'Lines come from the lot-yield layout and the county GIS outline, not a survey. Areas, frontage and elevations are screening values. Click any lot for its card.';
 }
 
+/* Draw the REAL parcel boundary straight from the county, in approximate feet
+   so the shape is undistorted and a scale bar means something. */
+function drawParcel(p){
+  const card = $('parcelCard'), host = $('parcelMap'), cap = $('parcelCaption');
+  if (!card || !host) return;
+  if (!p || !p.rings || !p.rings.length || !p.rings[0] || !p.rings[0].length){
+    card.style.display = 'none';
+    return;
+  }
+  let ring = p.rings[0];
+  for (const r of p.rings) if (r && r.length > ring.length) ring = r;
+  const xs = ring.map(pt => pt[0]), ys = ring.map(pt => pt[1]);
+  const minx = Math.min.apply(null, xs), maxx = Math.max.apply(null, xs);
+  const miny = Math.min.apply(null, ys), maxy = Math.max.apply(null, ys);
+  const lat0 = (miny + maxy) / 2;
+  const FT_LAT = 364000, FT_LON = 364000 * Math.cos(lat0 * Math.PI / 180);
+  const X = x => (x - minx) * FT_LON, Y = y => (y - miny) * FT_LAT;
+  const Wf = Math.max(1, (maxx - minx) * FT_LON), Hf = Math.max(1, (maxy - miny) * FT_LAT);
+  const w = 560, h = 320, pad = 26;
+  const sc = Math.min((w - 2 * pad) / Wf, (h - 2 * pad) / Hf);
+  const px = x => (pad + X(x) * sc).toFixed(1);
+  const py = y => (h - pad - Y(y) * sc).toFixed(1);
+  const pts = ring.map(pt => px(pt[0]) + ',' + py(pt[1])).join(' ');
+  const barPx = 50 * sc;
+  host.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parcel boundary from county GIS">'
+    + '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#eef1f3"/>'
+    + '<polygon points="' + pts + '" fill="#dfe7dc" stroke="#3d4650" stroke-width="1.8"/>'
+    + '<line x1="' + pad + '" y1="' + (h - 12) + '" x2="' + (pad + barPx).toFixed(1) + '" y2="' + (h - 12) + '" stroke="#3d4650" stroke-width="2"/>'
+    + '<text x="' + (pad + barPx / 2).toFixed(1) + '" y="' + (h - 16) + '" font-size="10" fill="#3d4650" text-anchor="middle" font-family="Inter,Arial">50 ft</text>'
+    + '<text x="' + (w - 16) + '" y="24" font-size="11" fill="#3d4650" text-anchor="end" font-family="Inter,Arial">N &#8593;</text>'
+    + '</svg>';
+  cap.textContent = 'Parcel ' + (p.apn || '—') + ' · ' + (p.acres != null ? p.acres + ' ac' : '—')
+    + (p.sqft ? ' (' + p.sqft.toLocaleString() + ' sf)' : '')
+    + (p.landUse ? ' · land use ' + p.landUse : '')
+    + (p.value ? ' · county value ' + money(p.value) : '')
+    + '. Boundary from ' + p.source + ' — a tax-parcel outline, not a survey.';
+  card.style.display = 'block';
+}
+
 function openLotPanel(i){
   const lot = LOTDATA[i-1]; if(!lot) return;
   const bandNames = ['easy (under 8%)','moderate (8–15%)','steep (15–25%)','very steep (over 25%)'];
@@ -1244,6 +1301,90 @@ function dealNameFromAddress(addr){
   const first = String(addr || '').split(',')[0].trim();
   const clean = first.replace(/^\d+[\s-]+/, '').replace(/^[NSEW]\.?[\s]+/i, '').trim();
   return clean ? clean + ' Deal' : (first || 'Untitled Deal');
+}
+
+/* ---- County parcel lookup -------------------------------------------------
+   Public ArcGIS REST services run by the county, queried by an address point.
+   No API key, CORS-enabled, so this static page calls them directly. This is
+   what fills the parcel ID and the real acreage from the county — add counties
+   to the list as coverage grows. */
+let PARCEL = null;
+
+const PARCEL_SOURCES = [
+  {
+    id: 'pima-az',
+    label: 'Pima County, AZ (Tucson)',
+    test: (st, cty) => /pima/i.test(cty) && /(arizona|az)/i.test((st || '') + ' ' + (cty || '')),
+    url: (lon, lat) => 'https://mapdata.tucsonaz.gov/public/rest/services/PDSD/PRO_Overlays/MapServer/10/query'
+      + '?f=json&geometry=' + lon + ',' + lat
+      + '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects'
+      + '&outFields=PARCEL,GISACRES,GISAREA,ADDRESS_OL,PARCEL_USE,TAXYR,FCV,LEGAL1,ZIP'
+      + '&returnGeometry=true&outSR=4326&geometryPrecision=7',
+    map: a => ({
+      apn: a.PARCEL != null ? String(a.PARCEL) : null,
+      acres: typeof a.GISACRES === 'number' ? +a.GISACRES.toFixed(3) : null,
+      sqft: a.GISAREA ? Math.round(a.GISAREA) : null,
+      landUse: a.PARCEL_USE || null,
+      value: a.FCV || null,
+      legal: a.LEGAL1 || null,
+      zip: a.ZIP || null
+    })
+  }
+];
+
+function parcelSourceFor(state, county){
+  return PARCEL_SOURCES.filter(s => { try { return s.test(state || '', county || ''); } catch(e){ return false; } });
+}
+
+async function fetchParcelSource(src, lat, lon){
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const res = await fetch(src.url(lon, lat), { signal: ctrl.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    const f = (data && data.features && data.features[0]) ? data.features[0] : null;
+    if (!f || !f.attributes) return null;
+    const p = src.map(f.attributes);
+    p.rings = (f.geometry && f.geometry.rings) ? f.geometry.rings : null;
+    p.source = src.label;
+    return p;
+  } catch(e){ console.log('Parcel lookup failed (' + src.id + '):', e); return null; }
+}
+
+async function lookupParcel(lat, lon, state, county){
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  // Prefer sources whose region matches the geocode; if none match, still try
+  // them all — a point-in-parcel query is self-verifying, so geometry decides.
+  const matched = parcelSourceFor(state, county);
+  const order = matched.length ? matched : PARCEL_SOURCES;
+  for (const src of order){
+    const p = await fetchParcelSource(src, lat, lon);
+    if (p && p.apn) return p;
+  }
+  return null;
+}
+
+function parcelSummary(p){
+  if (!p) return '';
+  const bits = [];
+  if (p.apn) bits.push('APN ' + p.apn);
+  if (p.acres != null) bits.push(p.acres + ' ac');
+  if (p.sqft) bits.push(p.sqft.toLocaleString() + ' sf');
+  if (p.landUse) bits.push('land use ' + p.landUse);
+  if (p.value) bits.push('county value ' + money(p.value));
+  return bits.join(' · ');
+}
+
+/* One bullet for the 'What the layout shows' list, from real county data. */
+function parcelBullet(){
+  if (!PARCEL || !PARCEL.apn) return null;
+  const bits = [];
+  if (PARCEL.acres != null) bits.push(PARCEL.acres + ' ac');
+  if (PARCEL.sqft) bits.push(PARCEL.sqft.toLocaleString() + ' sf');
+  if (PARCEL.landUse) bits.push('land use ' + PARCEL.landUse);
+  if (PARCEL.value) bits.push('county full-cash value ' + money(PARCEL.value));
+  return ['ok', 'County parcel ' + PARCEL.apn + (bits.length ? ' — ' + bits.join(', ') : '') + (PARCEL.legal ? '. Legal: ' + PARCEL.legal : '') + '. Pulled live from ' + PARCEL.source + '.'];
 }
 
 function parseParcelText(text){
@@ -1430,44 +1571,55 @@ async function searchAddressDirect(){
       $('dealName').value = dealNameFromAddress(street || city);
     }
 
-    // A free geocoder gives us the address, county and elevation — it does NOT
-    // give a parcel ID or an acreage. Clear any parcel data carried over from a
-    // previous property so we never show the wrong APN or the wrong acreage
-    // against a new address. LandGlide paste (or manual entry) refills them.
-    if (!APN_TOUCHED) $('propApn').value = '';
-    if (!ACRES_TOUCHED) { if (MODE === 'lot') $('lotAc').value = ''; else $('acres').value = ''; }
-
     const lat = parseFloat(item.lat);
     const lon = parseFloat(item.lon);
 
-    /* Land the address, county and cleared parcel fields immediately. Never let
-       a slow (or blocked) elevation service hold the screen on "Searching…". */
+    /* Show the address straight away — never block the screen on a network call. */
+    updatePropHeader();
+    render();
+    st.style.background = '#eef6fc';
+    st.style.color = '#1e40af';
+    st.style.border = '1px solid #bfdbfe';
+    st.innerHTML = '<strong>Located:</strong> ' + esc(fullAddr) + ' · pulling the county parcel…';
+
+    /* Real parcel from county GIS (public ArcGIS REST). Fills APN + acreage. */
+    const parcel = await lookupParcel(lat, lon, state, county);
+    PARCEL = parcel;
+    if (!APN_TOUCHED) $('propApn').value = (parcel && parcel.apn) ? parcel.apn : '';
+    if (!ACRES_TOUCHED) {
+      if (parcel && parcel.acres != null) {
+        if (MODE === 'lot') $('lotAc').value = parcel.acres; else $('acres').value = parcel.acres;
+      } else {
+        if (MODE === 'lot') $('lotAc').value = ''; else $('acres').value = '';
+      }
+    }
+
     updatePropHeader();
     render();
     st.style.background = '#eaf5ea';
     st.style.color = '#1b6338';
     st.style.border = '1px solid #b7e4c7';
-    st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + ' · elevation loading…<br><small style="color:var(--mute)">A free geocoder carries no parcel ID or acreage — paste the LandGlide pin, or type them, to fill APN + acres.</small>';
+    st.innerHTML = (parcel && parcel.apn)
+      ? '<strong>✓ Parcel found (' + esc(parcel.source) + '):</strong> ' + esc(parcelSummary(parcel)) + '<br><small style="color:var(--mute)">' + esc(fullAddr) + ' · elevation loading…</small>'
+      : '<strong>✓ Located:</strong> ' + esc(fullAddr) + '<br><small style="color:var(--mute)">No county parcel layer is wired for this location yet — paste the LandGlide pin, or type the APN + acres.</small>';
 
     let elevText = '';
     try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      const epqsRes = await fetch('https://epqs.nationalmap.gov/v1/json?x=' + lon + '&y=' + lat + '&units=Feet', { signal: ctrl.signal });
-      clearTimeout(timer);
+      const ctrl2 = new AbortController();
+      const timer2 = setTimeout(() => ctrl2.abort(), 5000);
+      const epqsRes = await fetch('https://epqs.nationalmap.gov/v1/json?x=' + lon + '&y=' + lat + '&units=Feet', { signal: ctrl2.signal });
+      clearTimeout(timer2);
       const epqsData = await epqsRes.json();
       if (epqsData && epqsData.value && epqsData.value > -100) {
-        const elev = Math.round(epqsData.value);
-        SITE_ELEV = elev;
-        elevText = ' · Elev: ' + elev.toLocaleString() + ' ft';
+        SITE_ELEV = Math.round(epqsData.value);
+        elevText = ' · Elev: ' + SITE_ELEV.toLocaleString() + ' ft';
+        st.innerHTML = (parcel && parcel.apn)
+          ? '<strong>✓ Parcel found (' + esc(parcel.source) + '):</strong> ' + esc(parcelSummary(parcel)) + '<br><small style="color:var(--mute)">' + esc(fullAddr) + elevText + '</small>'
+          : '<strong>✓ Located:</strong> ' + esc(fullAddr) + elevText + '<br><small style="color:var(--mute)">No county parcel layer is wired for this location yet — paste the LandGlide pin, or type the APN + acres.</small>';
+        render();
       }
     } catch(e) {
       console.log('EPQS fetch error:', e);
-    }
-
-    if (elevText) {
-      st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + elevText + '<br><small style="color:var(--mute)">A free geocoder carries no parcel ID or acreage — paste the LandGlide pin, or type them, to fill APN + acres.</small>';
-      render();
     }
 
   } catch(err) {
