@@ -3,8 +3,24 @@
 Single file, no install, no subscription. Double-click `index.html`.
 
 Built 2026-11-19 after reverse-engineering the REAI demo reel (`instagram.com/reel/Df42qP-gDEf`).
-REAI sells this engine as a $4,997 install in your own Claude account. This is the same
+REAI sells this engine as a $3,497 install in your own Claude account. This is the same
 method, running locally, on numbers you control.
+
+## Added 2026-12-22 — four modules from the $3D/LiDAR reel (`DhOi604Mk5S`)
+
+- **Terrain Intel (LiDAR)** — a slope-band read of the ground: buildable-acreage score
+  (share under 15%), and cut / fill CY split out of the earthwork screen.
+- **Septic odds** — per-lot odds a lot will not permit; a field + a repair area (as a % of
+  the field) sized per lot; an "expected lots lost" line. Turn it on to subtract the loss
+  from the yield.
+- **Per-lot inspector** — click any lot on the plan for its card: size, frontage, setbacks,
+  building envelope sf, average slope, pad elevation (once a site datum is geocoded), and
+  its septic odds.
+- **Concept site plan sheet** — a titled, printable sheet: title block, the layout, a
+  building/legend key, and a data grid. Prints with the deal.
+
+Turn the septic module on only when the deal is onsite-septic; when it is off it is an
+informational screen and does not change the yield.
 
 ## What it answers, in order
 

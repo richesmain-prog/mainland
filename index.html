@@ -116,6 +116,38 @@
   .modal-box textarea{width:100%;height:130px;padding:10px;font-family:inherit;font-size:12px;border:1px solid #ccd3da;border-radius:6px;box-sizing:border-box;resize:vertical}
   .modal-box .m-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:#f8fafc;border-top:1px solid var(--line)}
   #propHeaderCard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:14px 18px;border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+  /* --- modules added 2026-12-22 from REAI reel DhOi604Mk5S (Terrain Intel, septic odds, lot inspector, plan sheet) --- */
+  .chk{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink2);margin-bottom:10px}
+  .chk input{width:auto;text-align:left;flex:0 0 auto;accent-color:var(--gold-dk)}
+  .pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#eef6fc;color:#1c6ca1;border:1px solid #bcdcf5}
+  .pill.bad{background:#fbe9e9;color:var(--bad);border-color:#f1c7c7}
+  .pill.good{background:#e6f4ec;color:var(--go);border-color:#bfe3cd}
+  .barrows .brow{display:grid;grid-template-columns:118px 1fr 56px;gap:9px;align-items:center;margin-bottom:7px;font-size:12px;color:var(--ink2)}
+  .barrows .track{height:10px;background:#eef1f3;border-radius:5px;overflow:hidden}
+  .barrows .fill{height:100%;background:var(--gold)}
+  .barrows .fill.warnbar{background:#e0a13a}
+  .barrows .fill.badbar{background:var(--bad)}
+  .barrows .ft{text-align:right;color:var(--mute);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+  svg .lotrect{cursor:pointer}
+  svg .lotrect:hover{stroke:var(--gold-dk);stroke-width:1.7}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .sheet-title{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;padding:11px 15px;border-bottom:2px solid var(--ink)}
+  .sheet-title .t1{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .sheet-title .t2{font-size:16px;font-weight:750;letter-spacing:-.01em}
+  .sheet-title .t3{font-size:11px;color:var(--ink2)}
+  .tb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px 12px;padding:11px 15px;font-size:12px;border-top:1px solid var(--line)}
+  .tb-grid b{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-bottom:1px}
+  .sheet-legend{display:flex;flex-wrap:wrap;gap:5px 16px;padding:11px 15px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line);line-height:1.5}
+  .sheet-legend span{display:inline-flex;align-items:center}
+  .sheet-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;border:1px solid rgba(0,0,0,.12)}
+  .inspector .row{display:grid;grid-template-columns:118px 1fr;gap:10px;font-size:12.5px;color:var(--ink);padding:7px 0;border-bottom:1px solid #f0f2f4}
+  .inspector .row:last-child{border-bottom:0}
+  .inspector .row .lbl{color:var(--mute);font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding-top:2px}
+  .inspector .disc{margin-top:10px;font-size:11px;color:var(--mute);line-height:1.5}
+  @media print{
+    .sheet{border:1px solid #14181d}
+    .sheet-title,.tb-grid,.sheet-legend{break-inside:avoid}
+  }
   @media print{
     #propHeaderCard{border:1px solid #14181d !important;border-left:6px solid #14181d !important;box-shadow:none;margin-bottom:14px;break-inside:avoid}
   }
@@ -202,13 +234,42 @@
     </div>
 
     <div class="card subOnly">
+      <h2>Terrain Intel <span style="font-size:10px;color:var(--gold-dk);font-weight:600;letter-spacing:0">LIDAR · THE GROUND</span></h2>
+      <div class="body">
+        <div class="field"><label>LiDAR source <span class="hint">usgs 3DEP 1 m bare-earth</span></label><input type="text" id="lidarSrc" class="text-left" value="USGS 3DEP 1 m"></div>
+        <div class="field"><label>Coverage (% of parcel)</label><input type="number" id="lidarCover" value="100" step="5"></div>
+        <div class="field"><label>Slope &le;8% <span class="hint">% of site</span></label><input type="number" id="slope1" value="39" step="1"></div>
+        <div class="field"><label>Slope 8–15%</label><input type="number" id="slope2" value="43" step="1"></div>
+        <div class="field"><label>Slope 15–25%</label><input type="number" id="slope3" value="16" step="1"></div>
+        <div class="field"><label>Slope over 25%</label><input type="number" id="slope4" value="2" step="1"></div>
+        <div class="field"><label>Cut share of earthwork (%)</label><input type="number" id="cutShare" value="45" step="5"></div>
+        <p class="note">Bands are a screening read from public LiDAR, not a topographic survey. Buildable acreage score = the share of the parcel under 15% slope. Cut / fill splits the earthwork number across a cut ratio.</p>
+      </div>
+    </div>
+
+    <div class="card subOnly">
       <h2>What the code allows</h2>
       <div class="body">
         <div class="field"><label>Min lot size (sf)</label><input type="number" id="minLotSf" value="7200" step="100"></div>
         <div class="field"><label>Min lot width (ft)</label><input type="number" id="minLotW" value="60" step="1"></div>
         <div class="field"><label>Min lot depth (ft)</label><input type="number" id="minLotD" value="110" step="1"></div>
         <div class="field"><label>Frontage per lot (ft)</label><input type="number" id="frontage" value="65" step="1"></div>
+        <div class="field"><label>Front setback (ft)</label><input type="number" id="sbFront" value="30" step="1"></div>
+        <div class="field"><label>Side setback (ft)</label><input type="number" id="sbSide" value="5" step="1"></div>
+        <div class="field"><label>Rear setback (ft)</label><input type="number" id="sbRear" value="5" step="1"></div>
         <p class="note" id="codeNote"></p>
+      </div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Septic odds <span style="font-size:10px;color:var(--gold-dk);font-weight:600;letter-spacing:0">ONSITE</span></h2>
+      <div class="body">
+        <label class="chk"><input type="checkbox" id="septicOn"> <span>Lots need onsite septic (no sewer) — remove failing lots from the yield</span></label>
+        <div class="field"><label>Bedrooms per home</label><input type="number" id="br" value="5" step="1"></div>
+        <div class="field"><label>Field sf per bedroom</label><input type="number" id="fieldPerBr" value="720" step="20"></div>
+        <div class="field"><label>Repair area (% of field)</label><input type="number" id="repairPct" value="50" step="5"></div>
+        <div class="field"><label>Unsuitable soil (% of site)</label><input type="number" id="soilBadPct" value="10" step="1"></div>
+        <p class="note" id="septicNote"></p>
       </div>
     </div>
 
@@ -341,9 +402,28 @@
       </div>
     </div>
 
-    <div class="card lotPlan">
-      <h2>Site plan <span style="text-transform:none;letter-spacing:0;font-weight:400">schematic, not a surveyed plat</span></h2>
-      <div class="plan"><div id="planWrap"></div></div>
+    <div class="card subOnly">
+      <h2>Terrain Intel <span style="text-transform:none;letter-spacing:0;font-weight:400">the ground · LiDAR</span></h2>
+      <div class="body" id="terrainOut"></div>
+      <div class="body" id="terrainStats" style="border-top:1px solid var(--line);padding-top:12px"></div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Septic odds <span style="text-transform:none;letter-spacing:0;font-weight:400">will each lot permit</span></h2>
+      <div class="body" id="septicOut"></div>
+    </div>
+
+    <div class="card subOnly">
+      <h2>Concept site plan <span style="text-transform:none;letter-spacing:0;font-weight:400">click any lot · schematic, not a surveyed plat</span></h2>
+      <div class="body" style="padding:12px 14px 14px">
+        <div class="sheet">
+          <div class="sheet-title" id="sheetTitle"></div>
+          <div class="plan" id="planWrap"></div>
+          <div class="tb-grid" id="sheetTb"></div>
+          <div class="sheet-legend" id="sheetLegend"></div>
+        </div>
+        <p class="note" id="sheetNote"></p>
+      </div>
     </div>
 
     <div class="card lotOnly">
@@ -389,6 +469,8 @@ const n = id => { const v = Number($(id).value); return Number.isFinite(v) ? v :
 
 let SCEN = 'base';
 let MODE = 'sub';
+let LOTDATA = [];
+let SITE_ELEV = null;
 const SCEN_MULT = {
   down: { rev: 0.92, cost: 1.06, label: 'Downside' },
   base: { rev: 1.00, cost: 1.00, label: 'Base' },
@@ -461,6 +543,41 @@ function mkExit(name, revenue, costBeforeSell, months, landAtZero, fin){
            eqMult: (profit + equity)/equity, returnYr: irr(cf), loan, principal: costBeforeSell };
 }
 
+/* ---- Terrain Intel (LiDAR) — screening read of the ground ---- */
+function terrainIntel(d){
+  const raw = [n('slope1'),n('slope2'),n('slope3'),n('slope4')].map(x=>Math.max(0,x));
+  const sum = raw.reduce((a,b)=>a+b,0) || 1;
+  const bands = raw.map(x=>x/sum);
+  const buildShare = bands[0]+bands[1];                 // share of site under 15% slope
+  const buildableAc = d.acres * buildShare;
+  const cutPct = Math.min(100,Math.max(0,n('cutShare')))/100;
+  return { bands, buildShare, buildableAc, cutCY: d.earthCY*cutPct, fillCY: d.earthCY*(1-cutPct),
+           cover: n('lidarCover'), src: ($('lidarSrc')?$('lidarSrc').value:'') };
+}
+
+/* ---- Septic odds — screening read: will each lot permit a field ---- */
+function septicOdds(lots, minLotSf){
+  const br = n('br'), fieldPerBr = n('fieldPerBr');
+  const fieldSf = br*fieldPerBr;
+  const repairSf = fieldSf*(n('repairPct')/100);        // repair area as a share of the field
+  const needSf = fieldSf + repairSf;
+  const soilBad = Math.min(1, Math.max(0, n('soilBadPct'))/100);
+  const raw = [n('slope1'),n('slope2'),n('slope3'),n('slope4')].map(x=>Math.max(0,x));
+  const sum = raw.reduce((a,b)=>a+b,0) || 1;
+  const w = raw.map(x=>x/sum);
+  const slopeFail = [0.02, 0.12, 0.55, 0.90];           // per-band base failure odds
+  const tight = minLotSf && needSf > minLotSf*0.95;      // field + repair barely fits the lot
+  let expFail = 0; const prob = [];
+  for (let i=0;i<lots;i++){
+    const t = lots>1 ? i/(lots-1) : 0;
+    const band = t < w[0] ? 0 : t < w[0]+w[1] ? 1 : t < w[0]+w[1]+w[2] ? 2 : 3;
+    let p = 1-(1-soilBad)*(1-slopeFail[band]);
+    if (tight) p = p + 0.25*(1-p);
+    prob.push(Math.min(0.98,p)); expFail += prob[i];
+  }
+  return { fieldSf, repairSf, needSf, expFail, prob, w, soilBad, tight, br };
+}
+
 function calc(){
   const s = SCEN_MULT[SCEN];
 
@@ -482,14 +599,19 @@ function calc(){
   const lots = Math.max(0, Math.min(byArea, byWidth));
   const avgLotSf = lots ? netSf/lots : 0;
 
+  /* ---- SEPTIC ODDS + EFFECTIVE YIELD ---- */
+  const septic = septicOdds(lots, minLotSf);
+  const septicOn = !!(document.getElementById('septicOn') && document.getElementById('septicOn').checked);
+  const sellLots = septicOn ? Math.max(0, Math.round(lots - septic.expFail)) : lots;
+
   /* ---- HORIZONTAL TAKEOFF ---- */
-  const streetLF = lots * n('streetPerLot') + n('entryLF');
+  const streetLF = sellLots * n('streetPerLot') + n('entryLF');
   const streets = streetLF * n('streetPerLF') + n('culdesacs')*UNIT.culdesac;
   const sUnit = sewerUnit(n('sewerDepth'));
   const sewerLF = streetLF;
   const sewer = sewerLF*sUnit
     + Math.ceil(sewerLF/UNIT.manholeSpacing)*UNIT.manholeCost
-    + lots*UNIT.lateralLF*UNIT.lateralCost
+    + sellLots*UNIT.lateralLF*UNIT.lateralCost
     + n('offsiteSewerLF')*UNIT.offsiteSewer;
   const waterLF = streetLF*UNIT.waterLF + n('offsiteWaterLF');
   const water = waterLF*UNIT.waterMain
@@ -508,21 +630,21 @@ function calc(){
   const earthwork = earthCY * n('cyCost');
   const walls = n('wallSf')*UNIT.wallCost;
   const clearing = acres*UNIT.clearingPerAc;
-  const dry = lots*UNIT.dryPerLot;
+  const dry = sellLots*UNIT.dryPerLot;
 
   const hard = streets + sewer + water + storm + detention + earthwork + walls + clearing + dry;
   const cont = hard*n('contPct')/100;
   const soft = (hard+cont)*n('softPct')/100;
   const horizontal = (hard+cont+soft)*s.cost;
 
-  const fees = lots*n('feePerLot')*s.cost;
+  const fees = sellLots*n('feePerLot')*s.cost;
   const paperSoft = n('paperSoft')*s.cost;
   const land = n('landPrice')*s.cost;
   const landClosing = land*n('closePct')/100;
   const landBasis = land + landClosing;
 
   /* ---- EXITS ---- */
-  const lotsR = lots;
+  const lotsR = sellLots;
   const paperSale = lotsR*n('lotPrice')*s.rev;
   const padSale = lotsR*n('padPrice')*s.rev;
   const homeSale = lotsR*n('homePrice')*s.rev;
@@ -556,12 +678,13 @@ function calc(){
   const rowDepth = Math.max(minD, avgLotSf/lotW);
 
   return {
-    acres, buffer, usableAc, netAc, lots, avgLotSf, streetLF, streets, sewer, water, storm,
+    acres, buffer, usableAc, netAc, lots, sellLots, septicOn, septic, avgLotSf, streetLF, streets, sewer, water, storm,
     detention, detNeedCF, detHaveCF, pondAc, earthCY, earthwork, walls, clearing, dry,
     hard, cont, soft, horizontal, fees, land, landClosing, landBasis, vertical,
     paperSale, padSale, homeSale, exits, best, siteSf, W, H, lotW, perRow, rows, rowDepth,
-    totalHorizPerLot: lots ? horizontal/lots : 0,
-    landPerLot: lots ? landBasis/lots : 0
+    minLotSf,
+    totalHorizPerLot: sellLots ? horizontal/sellLots : 0,
+    landPerLot: sellLots ? landBasis/sellLots : 0
   };
 }
 
@@ -580,7 +703,7 @@ function render(){
   $('kL3').textContent = 'Horizontal $/lot';
   $('kL4').textContent = 'Land $/lot';
 
-  $('kLots').textContent = d.lots;
+  $('kLots').textContent = (d.septicOn && d.sellLots!==d.lots) ? (d.sellLots + ' of ' + d.lots) : d.lots;
   $('kNetAc').textContent = d.netAc.toFixed(2) + ' ac';
   $('kHoriz').textContent = money(d.totalHorizPerLot);
   $('kLandLot').textContent = money(d.landPerLot);
@@ -589,7 +712,7 @@ function render(){
 
   const target = n('targetMargin')/100;
   $('hbuName').textContent = d.best.name;
-  $('hbuSub').textContent = d.lots + ' lots · ' + moneyM(d.best.revenue) + ' sales · ' + d.best.months + ' months · ' + pct(d.best.returnYr==null?0:d.best.returnYr) + '/yr';
+  $('hbuSub').textContent = d.sellLots + ' lots · ' + moneyM(d.best.revenue) + ' sales · ' + d.best.months + ' months · ' + pct(d.best.returnYr==null?0:d.best.returnYr) + '/yr';
   const badge = $('verdictBadge');
   if (d.lots < 4){ badge.className='badge no'; badge.textContent='No subdivision here'; }
   else if (d.best.profit <= 0) { badge.className='badge no'; badge.textContent='Does not clear zero — renegotiate'; }
@@ -617,14 +740,14 @@ function render(){
     : 'No exit clears zero at these numbers. The land is priced above what it produces — that is a renegotiation, not a build.';
 
   /* money bar (per lot, homes exit) */
-  const price = d.homeSale/Math.max(1,d.lots);
+  const price = d.homeSale/Math.max(1,d.sellLots);
   const parts = [
-    ['Land + closing', d.landBasis/Math.max(1,d.lots), '#3d4650'],
-    ['Horizontal', d.horizontal/Math.max(1,d.lots), '#8a6a2f'],
-    ['Fees', d.fees/Math.max(1,d.lots), '#b08a3a'],
-    ['Vertical build', d.vertical/Math.max(1,d.lots), '#b02a2a'],
+    ['Land + closing', d.landBasis/Math.max(1,d.sellLots), '#3d4650'],
+    ['Horizontal', d.horizontal/Math.max(1,d.sellLots), '#8a6a2f'],
+    ['Fees', d.fees/Math.max(1,d.sellLots), '#b08a3a'],
+    ['Vertical build', d.vertical/Math.max(1,d.sellLots), '#b02a2a'],
     ['Selling', price*n('sellPct')/100, '#6b7683'],
-    ['Profit', Math.max(0,price - (d.landBasis+d.horizontal+d.fees+d.vertical)/Math.max(1,d.lots) - price*n('sellPct')/100), '#1f7a4d']
+    ['Profit', Math.max(0,price - (d.landBasis+d.horizontal+d.fees+d.vertical)/Math.max(1,d.sellLots) - price*n('sellPct')/100), '#1f7a4d']
   ];
   const total = parts.reduce((s,p)=>s+p[1],0) || 1;
   $('moneybar').innerHTML = parts.map(p=>`<div title="${p[0]}: ${money(p[1])}" style="width:${Math.max(0,p[1]/total*100)}%;background:${p[2]}"></div>`).join('');
@@ -649,9 +772,15 @@ function render(){
 
   $('checks').innerHTML = checks.map(c=>`<li class="${c[0]}"><span class="ic">${c[0]==='ok'?'✓':(c[0]==='warn'?'!':'✕')}</span><span>${c[1]}</span></li>`).join('');
 
-  const fw = Math.max(n('frontage'), n('minLotW'));
-  $('codeNote').textContent = `Max by area: ${Math.floor(Math.max(0,(d.acres-d.buffer)*(1-n('rowPct')/100))*43560/n('minLotSf'))} lots. Frontage × depth rule: ${Math.floor(Math.max(0,(d.acres-d.buffer)*(1-n('rowPct')/100))*43560/(fw*n('minLotD')))} lots. The smaller one wins.`;
+  const fw = Math.max(1, Math.max(n('frontage'), n('minLotW')));
+  const minSf = Math.max(1, n('minLotSf'));
+  const minD = Math.max(1, n('minLotD'));
+  const netSfCode = Math.max(0,(d.acres-d.buffer)*(1-n('rowPct')/100))*43560;
+  $('codeNote').textContent = `Max by area: ${Math.floor(netSfCode/minSf)} lots. Frontage × depth rule: ${Math.floor(netSfCode/(fw*minD))} lots. The smaller one wins.`;
 
+  renderTerrain(d);
+  renderSeptic(d);
+  drawSheet(d);
   drawPlan(d);
 }
 
@@ -783,6 +912,7 @@ function finLocal(){
    Schematic site plan
    ============================================================ */
 function drawPlan(d){
+  buildLotData(d);
   const pad = 30;
   const w = 900, h = Math.max(300, Math.min(560, 900*(d.H/d.W)));
   const sx = (w-2*pad)/d.W, sy = (h-2*pad)/d.H;
@@ -822,7 +952,8 @@ function drawPlan(d){
       const xx = x0 + 12 + c*lotWpx;
       if (xx + lotWpx > x0 + siteW - 6) break;
       const premium = (c+r)%5===0;
-      parts.push(`<rect x="${xx+1.5}" y="${yy+2}" width="${Math.max(2,lotWpx-3)}" height="${Math.max(2,lotScaleH-4)}" fill="${premium?'#f3ead6':'#eef3e6'}" stroke="#8fa08b" stroke-width=".7"/>`);
+      const lowOdds = LOTDATA[placed] && LOTDATA[placed].p > 0.5;
+      parts.push(`<rect class="lotrect" data-lot="${placed+1}" onclick="openLotPanel(${placed+1})" x="${xx+1.5}" y="${yy+2}" width="${Math.max(2,lotWpx-3)}" height="${Math.max(2,lotScaleH-4)}" fill="${lowOdds?'#f3dede':(premium?'#f3ead6':'#eef3e6')}" stroke="#8fa08b" stroke-width=".7"/>`);
       if (lotWpx > 26 && lotScaleH > 20){
         parts.push(`<rect x="${xx+lotWpx*0.22}" y="${yy+6}" width="${lotWpx*0.56}" height="${Math.min(lotScaleH*0.42, lotWpx*0.5)}" fill="#fff" stroke="#b9c2c8" stroke-width=".7"/>`);
         parts.push(`<text x="${xx+lotWpx/2}" y="${yy+lotScaleH-6}" font-size="8" fill="#6b7683" text-anchor="middle" font-family="Inter,Arial">${placed+1}</text>`);
@@ -850,6 +981,141 @@ function drawPlan(d){
 
   $('planWrap').innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic subdivision layout">${parts.join('')}</svg>`;
 }
+
+/* ============================================================
+   Terrain Intel, septic odds, per-lot inspector, plan sheet
+   ============================================================ */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function septicOnNow(){ return !!(document.getElementById('septicOn') && document.getElementById('septicOn').checked); }
+function needSfNow(){ return (n('br')*n('fieldPerBr'))*(1 + n('repairPct')/100); }
+function localDate(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+function lotSlopes(d){
+  const raw = [n('slope1'),n('slope2'),n('slope3'),n('slope4')].map(x=>Math.max(0,x));
+  const sum = raw.reduce((a,b)=>a+b,0) || 1;
+  const w = raw.map(x=>x/sum);
+  const rep = [6, 11.5, 19, 27];        // representative slope per band
+  const out = [];
+  for (let i=0;i<d.lots;i++){
+    const t = d.lots>1 ? i/(d.lots-1) : 0;
+    const band = t < w[0] ? 0 : (t < w[0]+w[1] ? 1 : (t < w[0]+w[1]+w[2] ? 2 : 3));
+    out.push({ band, slope: rep[band] });
+  }
+  return out;
+}
+
+function buildLotData(d){
+  const slopes = lotSlopes(d);
+  const minW = Math.max(1,n('minLotW')), minD = Math.max(1,n('minLotD'));
+  const fw = Math.max(n('frontage'), minW);
+  const depth = Math.max(minD, d.avgLotSf/Math.max(1,fw));
+  const sbF = n('sbFront'), sbS = n('sbSide'), sbR = n('sbRear');
+  const envW = Math.max(0, fw - 2*sbS), envD = Math.max(0, depth - sbF - sbR);
+  LOTDATA = [];
+  for (let i=0;i<d.lots;i++){
+    let padElev = null;
+    if (SITE_ELEV != null){
+      const t = d.lots>1 ? i/(d.lots-1) : 0;
+      padElev = SITE_ELEV - t*n('reliefFt');
+    }
+    LOTDATA.push({ i:i+1, sf:d.avgLotSf, width:fw, depth, frontage:fw,
+                   slope:slopes[i].slope, band:slopes[i].band,
+                   p: d.septic ? (d.septic.prob[i]||0) : 0,
+                   envelope: envW*envD, padElev });
+  }
+}
+
+function renderTerrain(d){
+  const t = terrainIntel(d);
+  const rows = [['&le; 8%',t.bands[0],''],['8–15%',t.bands[1],'warnbar'],
+                ['15–25%',t.bands[2],'badbar'],['&gt; 25%',t.bands[3],'badbar']];
+  $('terrainOut').innerHTML = '<div class="barrows">' + rows.map(r=>
+    `<div class="brow"><span>${r[0]}</span><div class="track"><div class="fill ${r[2]}" style="width:${(r[1]*100).toFixed(1)}%"></div></div><span class="ft">${(r[1]*100).toFixed(1)}%</span></div>`
+  ).join('') + '</div>';
+  $('terrainStats').innerHTML = `
+    <div class="tb-grid" style="padding:0;border:0">
+      <div><b>Buildable score</b>${(t.buildShare*100).toFixed(0)}% under 15%</div>
+      <div><b>Buildable acres</b>${t.buildableAc.toFixed(2)} of ${d.acres.toFixed(2)} ac</div>
+      <div><b>Relief</b>${n('reliefFt').toFixed(0)} ft</div>
+      <div><b>Cut</b>${Math.round(t.cutCY).toLocaleString()} CY</div>
+      <div><b>Fill</b>${Math.round(t.fillCY).toLocaleString()} CY</div>
+      <div><b>LiDAR cover</b>${t.cover.toFixed(0)}%</div>
+    </div>
+    <p class="note">Screening grade from public LiDAR${t.src?' ('+esc(t.src)+')':''}, not a topographic survey. Cut / fill splits the ${Math.round(d.earthCY).toLocaleString()} CY earthwork screen across a ${n('cutShare')}% cut ratio — get borings and an engineer's mass balance before money goes hard.</p>`;
+}
+
+function renderSeptic(d){
+  const s = d.septic, pot = d.lots, lost = s.expFail;
+  const cls = lost<=0.5 ? 'good' : (lost > pot*0.2 ? 'bad' : '');
+  $('septicOut').innerHTML = `
+    <div class="tb-grid" style="padding:0;border:0">
+      <div><b>Field per lot</b>${Math.round(s.fieldSf).toLocaleString()} sf</div>
+      <div><b>Repair area</b>${Math.round(s.repairSf).toLocaleString()} sf</div>
+      <div><b>Field + repair</b>${Math.round(s.needSf).toLocaleString()} sf</div>
+      <div><b>Avg lot</b>${Math.round(d.avgLotSf).toLocaleString()} sf</div>
+    </div>
+    <p style="font-size:13px;margin:12px 0 0">
+      <span class="pill ${cls}">Expected lots lost: ${lost.toFixed(1)} of ${pot}</span>
+      ${d.septicOn?'<span class="pill" style="margin-left:6px">Sellable yield: '+d.sellLots+'</span>':'<span class="pill" style="margin-left:6px">Applied to yield: off</span>'}
+    </p>
+    <p class="note">Screening odds from soil suitability (${n('soilBadPct')}% unsuitable), the slope band, and whether a ${Math.round(s.needSf).toLocaleString()} sf field + repair fits a ${Math.round(d.avgLotSf).toLocaleString()} sf lot. The real number needs a soil evaluation and a perc test per lot. A lot that will not permit is a lost lot.</p>`;
+  $('septicNote').textContent = `Field ${Math.round(s.fieldSf).toLocaleString()} sf + repair ${Math.round(s.repairSf).toLocaleString()} sf = ${Math.round(s.needSf).toLocaleString()} sf needed per lot${s.tight?' — tight against the '+Math.round(d.avgLotSf).toLocaleString()+' sf lot':''}. Turn it on to subtract the expected loss from the yield.`;
+}
+
+function drawSheet(d){
+  const name = $('dealName') ? $('dealName').value : 'Land Deal';
+  const juris = $('propJurisdiction') ? $('propJurisdiction').value : '';
+  const addr = $('propAddress') ? $('propAddress').value : '';
+  const t = terrainIntel(d);
+  $('sheetTitle').innerHTML = `
+    <div>
+      <div class="t1">Conceptual site plan</div>
+      <div class="t2">${esc(name)}</div>
+      <div class="t3">${esc(addr)}${juris?' · '+esc(juris):''}</div>
+    </div>
+    <div style="text-align:right">
+      <div class="t1">Schematic — not a surveyed plat</div>
+      <div class="t3">${d.sellLots} lots on ${d.acres.toFixed(2)} ac${d.septicOn?' · septic':''}</div>
+    </div>`;
+  $('sheetTb').innerHTML = [
+    ['Site', d.acres.toFixed(2)+' ac'],
+    ['Lots drawn', d.lots],
+    ['Sellable lots', d.sellLots],
+    ['Avg lot', Math.round(d.avgLotSf).toLocaleString()+' sf'],
+    ['Min lot', Math.round(n('minLotSf')).toLocaleString()+' sf'],
+    ['Street', Math.round(d.streetLF).toLocaleString()+' LF'],
+    ['Buildable', (t.buildShare*100).toFixed(0)+'%'],
+    ['Cut / fill', Math.round(t.cutCY).toLocaleString()+' / '+Math.round(t.fillCY).toLocaleString()+' CY']
+  ].map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+  $('sheetLegend').innerHTML = [
+    ['#eef3e6','Lot (illustrative)'],
+    ['#f3dede','Lot with low septic odds'],
+    ['#dfe7dc','Site boundary (county GIS outline)'],
+    ['#cfe3ef','Stream / buffer — no build'],
+    ['#9fd3e8','Detention pond (screening size)'],
+    ['#8d949c','Private drive (new)'],
+    ['#ffffff','Building envelope / home (illustrative)']
+  ].map(r=>`<span><i style="background:${r[0]}"></i>${r[1]}</span>`).join('');
+  $('sheetNote').textContent = 'Lines come from the lot-yield layout and the county GIS outline, not a survey. Areas, frontage and elevations are screening values. Click any lot for its card.';
+}
+
+function openLotPanel(i){
+  const lot = LOTDATA[i-1]; if(!lot) return;
+  const bandNames = ['easy (under 8%)','moderate (8–15%)','steep (15–25%)','very steep (over 25%)'];
+  const elev = lot.padElev!=null ? lot.padElev.toFixed(1)+' ft' : '— (run an address search for the datum)';
+  const odds = lot.p<0.05 ? 'good' : (lot.p>0.5 ? 'bad' : '');
+  const need = needSfNow();
+  $('lotModalTitle').textContent = 'Lot ' + lot.i + ' · ' + Math.round(lot.frontage) + ' ft frontage';
+  $('lotModalBody').innerHTML = `
+    <div class="row"><div class="lbl">Lot</div><div>Lot ${lot.i} — ${Math.round(lot.sf).toLocaleString()} sf (${(lot.sf/43560).toFixed(2)} ac), about ${Math.round(lot.width)} ft wide × ${Math.round(lot.depth)} ft deep.</div></div>
+    <div class="row"><div class="lbl">Setbacks</div><div>Front ${n('sbFront')} ft, side ${n('sbSide')} ft, rear ${n('sbRear')} ft. Building envelope ≈ ${Math.round(lot.envelope).toLocaleString()} sf (the lot less its setbacks).</div></div>
+    <div class="row"><div class="lbl">Ground</div><div>${lot.slope.toFixed(1)}% average slope — ${bandNames[lot.band]}. Pad elevation: ${elev}.</div></div>
+    <div class="row"><div class="lbl">Septic</div><div><span class="pill ${odds}">${(lot.p*100).toFixed(0)}% chance it will not permit</span><br>A ${Math.round(need).toLocaleString()} sf field + repair area is reserved on this lot. A soil evaluation and permit per lot decides — the county, not this screen.</div></div>
+    <div class="row"><div class="lbl">Sanitary</div><div>${septicOnNow()?'Onsite septic (no public sewer assumed).':'Sewer assumed at '+n('sewerDepth').toFixed(1)+' ft deep.'}</div></div>
+    <div class="disc">Screening only — lines and areas come from the lot-yield layout and county GIS, not a survey. Pad elevation is relative to the geocoded site elevation. Not an appraisal, survey, engineering or legal opinion.</div>`;
+  $('lotModal').classList.add('open');
+}
+function closeLotPanel(){ $('lotModal').classList.remove('open'); }
 
 /* ============================================================
    Wiring
@@ -881,7 +1147,8 @@ function saveJSON(){
   });
   out._scenario = SCEN;
   out._mode = MODE;
-  out._saved = new Date().toISOString().slice(0,10);
+  if ($('septicOn')) out.septicOn = $('septicOn').checked;
+  out._saved = localDate();
   const blob = new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -898,6 +1165,7 @@ function loadJSON(input){
       Object.keys(o).forEach(k=>{
         if(k==='_scenario'){ SCEN=o[k]; [...$('scenSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.scen===SCEN)); $('scenName').textContent=SCEN_MULT[SCEN].label; }
         else if(k==='_mode'){ MODE=o[k]; [...$('modeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.mode===MODE)); document.body.classList.toggle('mode-lot', MODE==='lot'); }
+        else if(k==='septicOn'){ if($('septicOn')) $('septicOn').checked = !!o[k]; }
         else if($(k)) $(k).value = o[k];
       });
       updatePropHeader();
@@ -952,7 +1220,7 @@ function updatePropHeader(){
   if ($('outAddressSub')) $('outAddressSub').textContent = addr;
   if ($('outApnBadge')) $('outApnBadge').textContent = apn;
   if ($('outCountyLabel')) $('outCountyLabel').textContent = juris.toUpperCase() + ' · PARCEL UNDERWRITE';
-  if ($('outDateStamp')) $('outDateStamp').textContent = 'Screened: ' + new Date().toISOString().slice(0,10);
+  if ($('outDateStamp')) $('outDateStamp').textContent = 'Screened: ' + localDate();
 }
 
 ['dealName','propAddress','propApn','propJurisdiction'].forEach(id=>{
@@ -1141,6 +1409,7 @@ async function searchAddressDirect(){
       const epqsData = await epqsRes.json();
       if (epqsData && epqsData.value && epqsData.value > -100) {
         const elev = Math.round(epqsData.value);
+        SITE_ELEV = elev;
         elevText = ' · Elev: ' + elev.toLocaleString() + ' ft';
       }
     } catch(e) {
@@ -1169,6 +1438,11 @@ if ($('propSearch')) $('propSearch').addEventListener('keydown', e => { if (e.ke
 if ($('btnPasteLandGlide')) $('btnPasteLandGlide').addEventListener('click', pasteFromClipboard);
 if ($('btnOpenPasteModal')) $('btnOpenPasteModal').addEventListener('click', openPasteModal);
 
+/* module wiring */
+if ($('septicOn')) $('septicOn').addEventListener('change', render);
+if ($('lotModal')) $('lotModal').addEventListener('click', e=>{ if(e.target.id==='lotModal') closeLotPanel(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLotPanel(); });
+
 updatePropHeader();
 render();
 </script>
@@ -1190,6 +1464,23 @@ render();
       <div style="display:flex;gap:8px">
         <button type="button" class="act" onclick="closePasteModal()">Cancel</button>
         <button type="button" class="act primary" onclick="submitPasteArea()">Parse &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: per-lot inspector -->
+<div class="modal-overlay" id="lotModal">
+  <div class="modal-box">
+    <h3>
+      <span id="lotModalTitle">Lot</span>
+      <button type="button" onclick="closeLotPanel()" style="background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;line-height:1">×</button>
+    </h3>
+    <div class="m-body inspector" id="lotModalBody"></div>
+    <div class="m-foot">
+      <span class="note" style="margin:0">Screening only — click another lot on the plan.</span>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="act" onclick="closeLotPanel()">Close</button>
       </div>
     </div>
   </div>
