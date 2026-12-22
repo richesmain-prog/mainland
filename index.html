@@ -471,6 +471,9 @@ let SCEN = 'base';
 let MODE = 'sub';
 let LOTDATA = [];
 let SITE_ELEV = null;
+/* provenance flags — has the user typed this field since load? keeps stale
+   parcel data (APN, acreage, deal name) from a previous property out. */
+let APN_TOUCHED = false, DEALNAME_TOUCHED = false, ACRES_TOUCHED = false;
 const SCEN_MULT = {
   down: { rev: 0.92, cost: 1.06, label: 'Downside' },
   base: { rev: 1.00, cost: 1.00, label: 'Base' },
@@ -1227,42 +1230,70 @@ function updatePropHeader(){
   const el = $(id);
   if (el) el.addEventListener('input', updatePropHeader);
 });
+/* provenance: once the user types one of these, stop auto-overwriting it */
+if ($('dealName')) $('dealName').addEventListener('input', ()=>{ DEALNAME_TOUCHED = true; });
+if ($('propApn')) $('propApn').addEventListener('input', ()=>{ APN_TOUCHED = true; });
+if ($('acres')) $('acres').addEventListener('input', ()=>{ ACRES_TOUCHED = true; });
+if ($('lotAc')) $('lotAc').addEventListener('input', ()=>{ ACRES_TOUCHED = true; });
+
+const ST_ABBR = {arizona:'AZ',michigan:'MI',texas:'TX',california:'CA',nevada:'NV','new mexico':'NM',colorado:'CO',utah:'UT',florida:'FL',georgia:'GA',ohio:'OH',oregon:'OR',washington:'WA',idaho:'ID',montana:'MT',wyoming:'WY'};
+
+/* Turn an address into a tidy deal name: drop the house number and a leading
+   directional, keep the street, append " Deal". */
+function dealNameFromAddress(addr){
+  const first = String(addr || '').split(',')[0].trim();
+  const clean = first.replace(/^\d+[\s-]+/, '').replace(/^[NSEW]\.?[\s]+/i, '').trim();
+  return clean ? clean + ' Deal' : (first || 'Untitled Deal');
+}
 
 function parseParcelText(text){
   const res = {};
   if (!text || typeof text !== 'string') return res;
+  const t = text;
+  const toNum = s => parseFloat(String(s).replace(/,/g, ''));
 
-  // 1. Acres extraction
-  let acMatch = text.match(/(?:acres?|ac|lot size|area)[\s:=]+([\d\.]+)/i);
-  if (!acMatch) acMatch = text.match(/([\d\.]+)\s*(?:acres?|ac)/i);
-  if (acMatch) res.acres = parseFloat(acMatch[1]);
-
-  // Sqft fallback if no acres
-  if (!res.acres) {
-    const sqMatch = text.match(/([\d,]+)\s*(?:sq\s*ft|sqft|sf)/i) || text.match(/(?:sq\s*ft|sqft|sf)[\s:=]+([\d,]+)/i);
-    if (sqMatch) {
-      const sf = parseFloat(sqMatch[1].replace(/,/g, ''));
-      if (sf > 500) res.acres = +(sf / 43560).toFixed(2);
-    }
+  // 1. Area — prefer an explicit square-foot figure, otherwise acres.
+  const sqMatch = t.match(/([\d,]+(?:\.\d+)?)[ ]*(?:sq\.?[ ]*ft|sqft|sq\.?[ ]*feet|sf\b)/i)
+               || t.match(/(?:sq\.?[ ]*ft|sqft|sq\.?[ ]*feet|sf)[ ]*[:=]?[ ]*([\d,]+(?:\.\d+)?)/i);
+  const acMatch = t.match(/([\d,]+(?:\.\d+)?)[ ]*(?:acres?\b|ac\b)/i)
+               || t.match(/(?:acres?|acreage|lot[ ]*size|area|gross|size)[ ]*[:=]?[ ]*([\d,]+(?:\.\d+)?)/i);
+  if (sqMatch) {
+    const sf = toNum(sqMatch[1]);
+    if (sf > 100) res.acres = +(sf / 43560).toFixed(2);
+  }
+  if (acMatch) {
+    const v = toNum(acMatch[1]);
+    if (v > 640) res.acres = +(v / 43560).toFixed(2);   // a value that big is really square feet
+    else if (v > 0) res.acres = +v.toFixed(3);
   }
 
   // 2. APN / Parcel ID
-  let apnMatch = text.match(/(?:apn|parcel\s*(?:id|#|number)?|pin|tax\s*id)[\s:=#]+([A-Za-z0-9\-]{4,22})/i);
-  if (!apnMatch) apnMatch = text.match(/\b\d{3}[-\s]\d{2}[-\s]\d{3,4}[A-Za-z]?\b/);
+  let apnMatch = t.match(/(?:apn|parcel\s*(?:id|#|no\.?|number)?|pin|tax\s*id)[\s:=#]+([A-Za-z0-9][A-Za-z0-9\-]{3,24})/i)
+              || t.match(/\b\d{2,4}[-\s]\d{2,4}[-\s]\d{2,4}[A-Za-z]?\b/);
   if (apnMatch) res.apn = (apnMatch[1] || apnMatch[0]).trim();
 
-  // 3. County / State
-  const countyMatch = text.match(/(?:county|jurisdiction)[\s:=]+([A-Za-z\s]+?)(?:,|$|\n)/i);
-  if (countyMatch) res.county = countyMatch[1].trim();
+  // 3. County — "Pima County" or "County: Pima"
+  let countyMatch = t.match(/([A-Za-z][A-Za-z\.'\-]+)\s+County\b/i)
+                 || t.match(/(?:county|jurisdiction)\s*[:\s]+([A-Za-z][A-Za-z\.'\- ]+?)(?:,|\n|$)/i);
+  if (countyMatch) {
+    let c = countyMatch[1].trim();
+    if (!/county$/i.test(c)) c += ' County';
+    res.county = c;
+  }
+
+  // 3b. State — "AZ 85755", ", AZ", or a spelled-out name
+  const stMatch = t.match(/\b([A-Z]{2})\s+\d{5}\b/) || t.match(/,\s*([A-Z]{2})\b/)
+               || t.match(/\b(Arizona|Michigan|Texas|California|Nevada|New Mexico|Colorado|Utah|Florida|Georgia|Ohio|Oregon|Washington|Idaho|Montana|Wyoming)\b/i);
+  if (stMatch) {
+    const raw = stMatch[1];
+    res.state = raw.length === 2 ? raw.toUpperCase() : (ST_ABBR[raw.toLowerCase()] || raw);
+  }
 
   // 4. Address
-  const addrMatch = text.match(/(?:address|situs|location)[\s:=]+([^\n\r]+)/i);
-  if (addrMatch) {
-    res.address = addrMatch[1].trim();
-  } else {
-    const streetMatch = text.match(/\b\d{1,6}\s+[NSEWnsew\.]*\s*[A-Za-z0-9\.\s]+(?:St|Street|Rd|Road|Dr|Drive|Ave|Avenue|Pl|Place|Ln|Lane|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Pkwy|Parkway|Loop|Trl|Trail)\b[^\n,;]*/i);
-    if (streetMatch) res.address = streetMatch[0].trim();
-  }
+  const addrMatch = t.match(/(?:address|situs|location)[ ]*[:=]?[ ]*(.+)/i);
+  const streetMatch = t.match(/\b\d{1,6}\s+[A-Za-z0-9][^\n;,|]*(?:St|Street|Rd|Road|Dr|Drive|Ave|Avenue|Pl|Place|Ln|Lane|Blvd|Boulevard|Way|Ct|Court|Cir|Circle|Pkwy|Parkway|Loop|Trl|Trail|Hwy|Highway)\b[^\n;|]*/i);
+  if (addrMatch) res.address = addrMatch[1].trim().replace(/[,\s]+$/, '');
+  else if (streetMatch) res.address = streetMatch[0].trim().replace(/[,\s]+$/, '');
 
   return res;
 }
@@ -1276,9 +1307,8 @@ function applyParcelData(parsed, sourceLabel){
   if (parsed.address) {
     $('propAddress').value = parsed.address;
     applied.push('Address');
-    if (!$('dealName').value || $('dealName').value === 'Sample Parcel Deal' || $('dealName').value === 'Weathered Stone Spec') {
-      const cleanName = parsed.address.split(',')[0].replace(/^\d+\s+/, '');
-      $('dealName').value = cleanName ? cleanName + ' Deal' : parsed.address.split(',')[0];
+    if (!DEALNAME_TOUCHED) {
+      $('dealName').value = dealNameFromAddress(parsed.address);
     }
   }
   if (parsed.county) {
@@ -1396,16 +1426,35 @@ async function searchAddressDirect(){
     const fullAddr = [street, city, state, zip].filter(Boolean).join(', ');
     $('propAddress').value = fullAddr;
     $('propJurisdiction').value = [county, state].filter(Boolean).join(', ');
-    if (!$('dealName').value || $('dealName').value === 'Sample Parcel Deal' || $('dealName').value === 'Weathered Stone Spec') {
-      $('dealName').value = (street || city) + ' Deal';
+    if (!DEALNAME_TOUCHED) {
+      $('dealName').value = dealNameFromAddress(street || city);
     }
+
+    // A free geocoder gives us the address, county and elevation — it does NOT
+    // give a parcel ID or an acreage. Clear any parcel data carried over from a
+    // previous property so we never show the wrong APN or the wrong acreage
+    // against a new address. LandGlide paste (or manual entry) refills them.
+    if (!APN_TOUCHED) $('propApn').value = '';
+    if (!ACRES_TOUCHED) { if (MODE === 'lot') $('lotAc').value = ''; else $('acres').value = ''; }
 
     const lat = parseFloat(item.lat);
     const lon = parseFloat(item.lon);
 
+    /* Land the address, county and cleared parcel fields immediately. Never let
+       a slow (or blocked) elevation service hold the screen on "Searching…". */
+    updatePropHeader();
+    render();
+    st.style.background = '#eaf5ea';
+    st.style.color = '#1b6338';
+    st.style.border = '1px solid #b7e4c7';
+    st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + ' · elevation loading…<br><small style="color:var(--mute)">A free geocoder carries no parcel ID or acreage — paste the LandGlide pin, or type them, to fill APN + acres.</small>';
+
     let elevText = '';
     try {
-      const epqsRes = await fetch('https://epqs.nationalmap.gov/v1/json?x=' + lon + '&y=' + lat + '&units=Feet');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const epqsRes = await fetch('https://epqs.nationalmap.gov/v1/json?x=' + lon + '&y=' + lat + '&units=Feet', { signal: ctrl.signal });
+      clearTimeout(timer);
       const epqsData = await epqsRes.json();
       if (epqsData && epqsData.value && epqsData.value > -100) {
         const elev = Math.round(epqsData.value);
@@ -1416,13 +1465,10 @@ async function searchAddressDirect(){
       console.log('EPQS fetch error:', e);
     }
 
-    updatePropHeader();
-    render();
-
-    st.style.background = '#eaf5ea';
-    st.style.color = '#1b6338';
-    st.style.border = '1px solid #b7e4c7';
-    st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + elevText + '<br><small style="color:var(--mute)">Paste LandGlide pin or enter APN to attach parcel ID.</small>';
+    if (elevText) {
+      st.innerHTML = '<strong>✓ Located:</strong> ' + fullAddr + elevText + '<br><small style="color:var(--mute)">A free geocoder carries no parcel ID or acreage — paste the LandGlide pin, or type them, to fill APN + acres.</small>';
+      render();
+    }
 
   } catch(err) {
     console.error('Search failed:', err);
